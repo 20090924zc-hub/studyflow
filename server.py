@@ -183,10 +183,14 @@ def parse_model_json(text):
 def admin_rest(path, method="GET", body=None):
     if not SUPABASE_SECRET_KEY:
         raise RuntimeError("服务器还没有配置 SUPABASE_SECRET_KEY")
+    headers = {"apikey": SUPABASE_SECRET_KEY, "Content-Type": "application/json", "Prefer": "return=representation"}
+    # 新版 sb_secret_ 密钥只能放在 apikey 头里；放进 Authorization 会被当成 JWT 拒绝(401)
+    if not SUPABASE_SECRET_KEY.startswith("sb_"):
+        headers["Authorization"] = "Bearer " + SUPABASE_SECRET_KEY
     req = urlreq.Request(
         SUPABASE_URL.rstrip("/") + "/rest/v1/" + path,
         data=json.dumps(body).encode("utf-8") if body is not None else None,
-        headers={"apikey": SUPABASE_SECRET_KEY, "Authorization": "Bearer " + SUPABASE_SECRET_KEY, "Content-Type":"application/json", "Prefer":"return=representation"},
+        headers=headers,
         method=method,
     )
     try:
