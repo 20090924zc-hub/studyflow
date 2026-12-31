@@ -240,7 +240,7 @@
 
         <section id="banks" class="view"><div class="page-head"><div><h1>公共题库</h1><p>公共资料可共同维护，个人导入资料仍然只属于自己的学习空间。</p></div><button class="primary" onclick="openModal('bankModal')">＋ 收录资料</button></div><div class="filter-row" style="margin-bottom:18px"><button class="filter active">全部</button><button class="filter">语文作文</button><button class="filter">数学试卷</button><button class="filter">英语表达</button><button class="filter">物理</button><button class="filter">化学</button><button class="filter">生物</button></div><div class="card table-card"><table><thead><tr><th>资料名称</th><th>科目</th><th>类型</th><th>来源</th><th>操作</th></tr></thead><tbody id="bankBody"><tr><td><b>高中议论文题库 · 持续更新</b><br><span style="color:var(--muted);font-size:12px">高考、模拟考、月考、诊断性考试</span></td><td>语文</td><td>作文题库</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>高中化学常考易错点</b><br><span style="color:var(--muted);font-size:12px">选择题常识与实验操作专项</span></td><td>化学</td><td>专项训练</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>四川高中近年理科试卷</b><br><span style="color:var(--muted);font-size:12px">可按年级、地区、考试类型筛选</span></td><td>数学 / 物理 / 生物</td><td>试卷库</td><td>公共</td><td><button class="ghost" onclick="toast('筛选功能已打开')">查看</button></td></tr></tbody></table></div></section>
 
-        <section id="errors" class="view"><div class="page-head"><div><h1>我的错题库</h1><p>只保存当前账号的错题、答案、解析和复习记录。</p></div><button class="primary" onclick="openModal('importModal')">＋ 导入错题</button></div><div class="filter-row" style="margin-bottom:18px"><button class="filter active">全部 3</button><button class="filter">化学 2</button><button class="filter">数学 1</button><button class="filter">物理 0</button><button class="filter">生物 0</button></div><div class="grid error-grid" id="errorGrid"><div class="card error-card"><h3>化学 · 实验操作判断</h3><p>错误记录：容量瓶不能用于溶解固体，也不能用作反应容器。需要区分定容、配制和转移操作。</p><div class="error-meta"><span class="pill">实验基础</span><span class="pill">错误 2 次</span><span class="pill">待复习</span></div></div><div class="card error-card"><h3>化学 · 氧化还原反应</h3><p>AI解析将在导入题目和答案后生成。可继续加入变式题，测试是否真正掌握。</p><div class="error-meta"><span class="pill">反应原理</span><span class="pill">错误 1 次</span><span class="pill">安排变式</span></div></div><div class="card error-card"><h3>数学 · 函数综合</h3><p>本题来自个人导入作业。完成后可补充你的解题过程，让后续复习针对具体失分原因。</p><div class="error-meta"><span class="pill">函数</span><span class="pill">未复习</span><span class="pill">个人资料</span></div></div></div></section>
+        <section id="errors" class="view"><div class="page-head"><div><h1>我的错题库</h1><p>只保存当前账号的错题、答案、解析和复习记录。</p></div><button class="primary" onclick="openModal('importModal')">＋ 导入错题</button></div><div class="filter-row" id="errorFilterRow" style="margin-bottom:18px"></div><div class="grid error-grid" id="errorGrid"><div class="card error-card"><h3>化学 · 实验操作判断</h3><p>错误记录：容量瓶不能用于溶解固体，也不能用作反应容器。需要区分定容、配制和转移操作。</p><div class="error-meta"><span class="pill">实验基础</span><span class="pill">错误 2 次</span><span class="pill">待复习</span></div></div><div class="card error-card"><h3>化学 · 氧化还原反应</h3><p>AI解析将在导入题目和答案后生成。可继续加入变式题，测试是否真正掌握。</p><div class="error-meta"><span class="pill">反应原理</span><span class="pill">错误 1 次</span><span class="pill">安排变式</span></div></div><div class="card error-card"><h3>数学 · 函数综合</h3><p>本题来自个人导入作业。完成后可补充你的解题过程，让后续复习针对具体失分原因。</p><div class="error-meta"><span class="pill">函数</span><span class="pill">未复习</span><span class="pill">个人资料</span></div></div></div></section>
 
         <section id="stats" class="view"><div class="page-head"><div><h1>学习统计</h1><p>用记录判断哪里需要增加时间，哪里已经逐渐稳定。</p></div><button class="ghost" onclick="toast('统计数据已刷新')">刷新数据</button></div><div class="grid stats-grid"><div class="stat-card"><p>本周学习天数</p><div class="stat-row"><strong>6</strong><span class="trend">目标 7 天</span></div></div><div class="stat-card"><p>本周完成任务</p><div class="stat-row"><strong id="weekDone">18</strong><span class="trend">较上周 +4</span></div></div><div class="stat-card"><p>化学正确率</p><div class="stat-row"><strong>68<span style="font-size:14px">%</span></strong><span class="trend">重点提升</span></div></div><div class="stat-card"><p>词汇记忆保持率</p><div class="stat-row"><strong>82<span style="font-size:14px">%</span></strong><span class="trend">稳定上升</span></div></div></div><div class="card" style="padding:23px;margin-top:18px"><h3 style="margin:0 0 18px">六科投入与完成情况</h3><div id="statBars"></div></div></section>
 
@@ -821,13 +821,61 @@
     }
 
     // ---------- 错题 ----------
+    let errorFilter = '全部';
+    let errorVariants = {};
+
+    function setErrorFilter(subj){ errorFilter = subj; renderErrors(); }
+
     function renderErrors() {
       const grid = document.getElementById('errorGrid');
-      if(!errors.length){
+      const filterRow = document.getElementById('errorFilterRow');
+      const subjectsAll = ['语文','数学','英语','物理','化学','生物'];
+      filterRow.innerHTML = [['全部', errors.length]].concat(subjectsAll.map(x => [x, errors.filter(e => e.subject === x).length])).map(([name, n]) => `<button class="filter ${errorFilter === name ? 'active' : ''}" onclick="setErrorFilter('${name}')">${name} ${n}</button>`).join('');
+      const list = errorFilter === '全部' ? errors : errors.filter(e => e.subject === errorFilter);
+      if(!list.length){
         grid.innerHTML = '<div class="card error-card" style="grid-column:1/-1"><h3>还没有错题</h3><p>导入作业或试卷后，错题会出现在这里，只属于当前账号。</p></div>';
         return;
       }
-      grid.innerHTML = errors.map(e => `<div class="card error-card"><h3>${esc(e.subject)} · ${esc(e.title)}</h3><p>${esc(e.content || '')}</p><div class="error-meta">${(e.tags||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="pill">错误 ${e.wrong_count||1} 次</span>${e.analysis?'<span class="pill">已解析</span>':'<span class="pill">待解析</span>'}</div></div>`).join('');
+      grid.innerHTML = list.map(e => {
+        const v = errorVariants[e.id];
+        let variantHtml = '';
+        if(v && v.loading) variantHtml = '<div style="margin-top:10px;color:var(--muted);font-size:12px">正在生成变式题…</div>';
+        else if(v && v.error) variantHtml = '<div style="margin-top:10px;color:#d75e47;font-size:12px">' + esc(v.error) + '</div>';
+        else if(v) variantHtml = `<div style="margin-top:10px;padding:12px 14px;background:#f1f7f4;border-radius:12px;font-size:13px;line-height:1.7"><b>变式题</b><br>${esc(v.question)}<br><span style="color:var(--muted)">答案：${esc(v.answer || '')}</span><br>${esc(v.explanation || '')}</div>`;
+        const analysis = e.analysis ? `<details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--accent);font-size:12px;font-weight:700">查看解析</summary><div style="margin-top:8px;color:var(--muted);font-size:13px;line-height:1.7">${esc(e.analysis)}</div></details>` : '';
+        return `<div class="card error-card"><h3>${esc(e.subject)} · ${esc(e.title)}</h3><p>${esc(e.content || '')}</p>${analysis}<div class="error-meta">${(e.tags||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="pill">错误 ${e.wrong_count||1} 次</span>${e.next_review ? `<span class="pill">复习：${esc(e.next_review)}</span>` : '<span class="pill">待复习</span>'}</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" onclick="markErrorReviewed(${e.id})">已复习</button><button class="ghost" onclick="requestVariant(${e.id})">变式题</button><button class="ghost" onclick="deleteError(${e.id})">删除</button></div>${variantHtml}</div>`;
+      }).join('');
+    }
+
+    async function markErrorReviewed(id){
+      const e = errors.find(x => String(x.id) === String(id));
+      if(!e) return;
+      const due = new Date(Date.now() + 3*86400000).toISOString().slice(0,10);
+      try {
+        await sb('errors', {method:'PATCH', query:'id=eq.'+id, body:{next_review: due}, prefer:'return=minimal'});
+        e.next_review = due; renderErrors(); toast('已记为复习，3 天后再看');
+      } catch(err){ toast('操作失败：' + err.message); }
+    }
+
+    async function requestVariant(id){
+      errorVariants[id] = {loading:true};
+      renderErrors();
+      try {
+        const res = await apiPost('/api/error/variant', {error_id:id});
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.error || '生成失败');
+        errorVariants[id] = data.variant;
+        renderErrors();
+      } catch(e){ errorVariants[id] = {error: e.message}; renderErrors(); }
+    }
+
+    async function deleteError(id){
+      if(!confirm('确定删除这道错题吗？')) return;
+      try {
+        await sb('errors', {method:'DELETE', query:'id=eq.'+id, prefer:'return=minimal'});
+        errors = errors.filter(x => String(x.id) !== String(id));
+        renderErrors(); renderStats(); toast('已删除');
+      } catch(e){ toast('删除失败：' + e.message); }
     }
 
     // ---------- 学习统计 ----------
