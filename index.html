@@ -214,6 +214,7 @@
         <button data-view="vocab"><span class="nav-icon">Aa</span><span class="nav-label">英语词汇</span></button>
         <button data-view="chem"><span class="nav-icon">⚗</span><span class="nav-label">化学练习</span></button>
         <button data-view="bio"><span class="nav-icon">生</span><span class="nav-label">生物练习</span></button>
+        <button data-view="math"><span class="nav-icon">∑</span><span class="nav-label">数学一题</span></button>
         <button data-view="banks"><span class="nav-icon">▤</span><span class="nav-label">公共题库</span></button>
         <button data-view="errors"><span class="nav-icon">△</span><span class="nav-label">我的错题</span></button>
         <button data-view="stats"><span class="nav-icon">↗</span><span class="nav-label">学习统计</span></button>
@@ -243,9 +244,11 @@
 
         <section id="vocab" class="view"><div class="page-head"><div><h1>英语词汇</h1><p>新词学习、到期复习和作文表达积累集中在这里。</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" onclick="openModal('expressionModal')">＋ 积累表达</button><button class="primary" onclick="openModal('wordModal')">＋ 导入单词</button></div></div><div class="notice">复习算法采用“新词 + 到期复习”结构。认识会拉长间隔，模糊会缩短间隔，不认识会在本轮再次出现。后续可替换为 FSRS 或接入更完整的词典服务。</div><div class="vocab-layout"><div class="card word-card"><span class="word-label" id="wordProgress">今日复习 0 / 0</span><div class="word" id="wordText">暂无单词</div><div class="phonetic" id="wordPhonetic">导入你的单词书开始学习</div><div class="word-answer hidden" id="wordAnswer"></div><button class="ghost" id="showAnswerBtn" onclick="showAnswer()">显示中文</button><div class="review-actions" style="margin-top:14px"><button class="again" onclick="rateWord('again')">不认识</button><button class="fuzzy" onclick="rateWord('hard')">模糊</button><button class="know" onclick="rateWord('good')">认识</button></div></div><div class="card word-side"><h3>词汇学习概况</h3><div class="mini-stat"><span>词库总量</span><b id="wordTotal">0</b></div><div class="mini-stat"><span>今日新词</span><b id="wordNew">0 / 2</b></div><div class="mini-stat"><span>待复习</span><b id="wordDue">0</b></div><div class="mini-stat"><span>已掌握</span><b id="wordMastered">0</b></div><h3 style="margin-top:25px">近七天学习量</h3><div class="chart"><i class="bar" style="height:35%"><small>一</small></i><i class="bar" style="height:50%"><small>二</small></i><i class="bar" style="height:28%"><small>三</small></i><i class="bar" style="height:72%"><small>四</small></i><i class="bar" style="height:45%"><small>五</small></i><i class="bar" style="height:85%"><small>六</small></i><i class="bar" style="height:58%"><small>日</small></i></div></div></div><div class="card" style="margin-top:18px;padding:22px"><div class="section-title" style="margin:0 0 14px"><h3>作文表达积累</h3><a onclick="openModal('expressionModal')">添加一条</a></div><div id="expressionList" style="display:grid;gap:10px"><div style="color:var(--muted);font-size:13px">还没有积累内容</div></div></div></section>
 
-        <section id="bio" class="view"><div class="page-head"><div><h1>生物每日练习</h1><p>每天一点，专攻常考易错点、过程分析和实验探究。</p></div></div><div class="filter-row" style="margin-bottom:14px"><button class="filter active" id="bioTabQuiz" onclick="switchBioMode('quiz')">题目练习</button><button class="filter" id="bioTabRecite" onclick="switchBioMode('recite')">知识点背诵</button></div><div id="bioQuizPanel"><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="bioChapter"><option>全随机</option><option>必修1 第1章 走近细胞</option><option>必修1 第2章 组成细胞的分子</option><option>必修1 第3章 细胞的基本结构</option><option>必修1 第4章 细胞的物质输入和输出</option><option>必修1 第5章 细胞的能量供应和利用</option><option>必修1 第6章 细胞的生命历程</option><option>必修2 第1章 遗传因子的发现</option><option>必修2 第2章 基因和染色体的关系</option><option>必修2 第3章 基因的本质</option><option>必修2 第4章 基因的表达</option><option>必修2 第5章 基因突变及其他变异</option><option>必修2 第6章 生物的进化</option><option>选必1 第1章 人体的内环境与稳态</option><option>选必1 第2章 神经调节</option><option>选必1 第3章 体液调节</option><option>选必1 第4章 免疫调节</option><option>选必1 第5章 植物生命活动的调节</option><option>选必2 第1章 种群及其动态</option><option>选必2 第2章 群落及其演替</option><option>选必2 第3章 生态系统及其稳定性</option><option>选必2 第4章 人与环境</option><option>选必3 第1章 发酵工程</option><option>选必3 第2章 细胞工程</option><option>选必3 第3章 基因工程</option><option>选必3 第4章 生物技术的安全性与伦理问题</option></select></label><label class="form-label" style="width:110px">题目数量<input id="bioCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startPractice('生物')">开始练习 / 换一组</button></div><div class="notice" id="bioProgressNote">进入页面后会自动准备今天的题目。</div><div id="bioQuestions"></div></div><div id="bioRecitePanel" style="display:none"><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">背诵章节<select id="reciteChapter"></select></label><label class="form-label" style="width:110px">题目数量（20-30）<input id="reciteCountNow" type="number" min="20" max="30" value="20" /></label><button class="primary" onclick="loadRecite()">开始背诵 / 换一组</button></div><div class="notice" id="reciteProgressNote">选择章节后开始背诵，按提示回忆，再看要点。</div><div id="reciteList"></div><div id="reciteSummary" style="display:none;margin-top:6px"></div></div></section>
+        <section id="bio" class="view"><div class="page-head"><div><h1>生物每日练习</h1><p>每天一点，专攻常考易错点、过程分析和实验探究。</p></div><div style="display:flex;gap:8px"><button class="ghost" onclick="openHomeworkImport('生物')">拍照导入家庭作业</button></div></div><div class="filter-row" style="margin-bottom:14px"><button class="filter active" id="bioTabQuiz" onclick="switchBioMode('quiz')">题目练习</button><button class="filter" id="bioTabRecite" onclick="switchBioMode('recite')">知识点背诵</button></div><div id="bioQuizPanel"><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="bioChapter"><option>全随机</option><option>必修1 第1章 走近细胞</option><option>必修1 第2章 组成细胞的分子</option><option>必修1 第3章 细胞的基本结构</option><option>必修1 第4章 细胞的物质输入和输出</option><option>必修1 第5章 细胞的能量供应和利用</option><option>必修1 第6章 细胞的生命历程</option><option>必修2 第1章 遗传因子的发现</option><option>必修2 第2章 基因和染色体的关系</option><option>必修2 第3章 基因的本质</option><option>必修2 第4章 基因的表达</option><option>必修2 第5章 基因突变及其他变异</option><option>必修2 第6章 生物的进化</option><option>选必1 第1章 人体的内环境与稳态</option><option>选必1 第2章 神经调节</option><option>选必1 第3章 体液调节</option><option>选必1 第4章 免疫调节</option><option>选必1 第5章 植物生命活动的调节</option><option>选必2 第1章 种群及其动态</option><option>选必2 第2章 群落及其演替</option><option>选必2 第3章 生态系统及其稳定性</option><option>选必2 第4章 人与环境</option><option>选必3 第1章 发酵工程</option><option>选必3 第2章 细胞工程</option><option>选必3 第3章 基因工程</option><option>选必3 第4章 生物技术的安全性与伦理问题</option></select></label><label class="form-label" style="width:110px">题目数量<input id="bioCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startPractice('生物')">开始练习 / 换一组</button></div><div class="notice" id="bioProgressNote">进入页面后会自动准备今天的题目。</div><div id="bioQuestions"></div></div><div id="bioRecitePanel" style="display:none"><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">背诵章节<select id="reciteChapter"></select></label><label class="form-label" style="width:110px">题目数量（20-30）<input id="reciteCountNow" type="number" min="20" max="30" value="20" /></label><button class="primary" onclick="loadRecite()">开始背诵 / 换一组</button></div><div class="notice" id="reciteProgressNote">选择章节后开始背诵，按提示回忆，再看要点。</div><div id="reciteList"></div><div id="reciteSummary" style="display:none;margin-top:6px"></div></div></section>
 
-<section id="chem" class="view"><div class="page-head"><div><h1>化学每日练习</h1><p>每天一点，专攻常考易错点、实验操作和重难点。</p></div></div><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="chemChapter"><option>全随机</option><option>必修一 第1章 物质及其变化</option><option>必修一 第2章 海水中的重要元素——钠和氯</option><option>必修一 第3章 铁 金属材料</option><option>必修一 第4章 物质结构 元素周期律</option><option>必修二 第5章 化工生产中的重要非金属元素</option><option>必修二 第6章 化学反应与能量</option><option>必修二 第7章 有机化合物</option><option>必修二 第8章 化学与可持续发展</option><option>选必1 第1章 化学反应的热效应</option><option>选必1 第2章 化学反应速率与化学平衡</option><option>选必1 第3章 水溶液中的离子反应与平衡</option><option>选必1 第4章 化学反应与电能</option><option>选必2 第1章 原子结构与性质</option><option>选必2 第2章 分子结构与性质</option><option>选必2 第3章 晶体结构与性质</option><option>选必3 第1章 有机化合物的结构特点与研究方法</option><option>选必3 第2章 烃</option><option>选必3 第3章 烃的衍生物</option><option>选必3 第4章 生物大分子</option><option>选必3 第5章 合成高分子</option><option>实验操作专项</option></select></label><label class="form-label" style="width:110px">题目数量<input id="chemCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startPractice('化学')">开始练习 / 换一组</button></div><div class="notice" id="chemProgressNote">进入页面后会自动准备今天的题目。</div><div id="chemQuestions"></div></section>
+<section id="chem" class="view"><div class="page-head"><div><h1>化学每日练习</h1><p>每天一点，专攻常考易错点、实验操作和重难点。</p></div><div style="display:flex;gap:8px"><button class="ghost" onclick="openHomeworkImport('化学')">拍照导入家庭作业</button></div></div><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="chemChapter"><option>全随机</option><option>必修一 第1章 物质及其变化</option><option>必修一 第2章 海水中的重要元素——钠和氯</option><option>必修一 第3章 铁 金属材料</option><option>必修一 第4章 物质结构 元素周期律</option><option>必修二 第5章 化工生产中的重要非金属元素</option><option>必修二 第6章 化学反应与能量</option><option>必修二 第7章 有机化合物</option><option>必修二 第8章 化学与可持续发展</option><option>选必1 第1章 化学反应的热效应</option><option>选必1 第2章 化学反应速率与化学平衡</option><option>选必1 第3章 水溶液中的离子反应与平衡</option><option>选必1 第4章 化学反应与电能</option><option>选必2 第1章 原子结构与性质</option><option>选必2 第2章 分子结构与性质</option><option>选必2 第3章 晶体结构与性质</option><option>选必3 第1章 有机化合物的结构特点与研究方法</option><option>选必3 第2章 烃</option><option>选必3 第3章 烃的衍生物</option><option>选必3 第4章 生物大分子</option><option>选必3 第5章 合成高分子</option><option>实验操作专项</option></select></label><label class="form-label" style="width:110px">题目数量<input id="chemCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startPractice('化学')">开始练习 / 换一组</button></div><div class="notice" id="chemProgressNote">进入页面后会自动准备今天的题目。</div><div id="chemQuestions"></div></section>
+
+        <section id="math" class="view"><div class="page-head"><div><h1>数学每日一题</h1><p>每天一道好题：先选难度，点「开始」后题目才会出现。</p></div><div style="display:flex;gap:8px"><button class="ghost" onclick="openHomeworkImport('数学')">拍照导入家庭作业</button></div></div><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">题目难度<select id="mathChapter"><option value="1星">1星 · 基础</option><option value="2星">2星 · 较易</option><option value="3星">3星 · 中等</option><option value="4星">4星 · 较难</option><option value="5星">5星 · 压轴</option></select></label><input type="hidden" id="mathCountNow" value="1" /><button class="primary" onclick="startPractice('数学')">开始</button></div><div class="notice" id="mathProgressNote">选择难度后点击「开始」，题目才会出现。</div><div id="mathQuestions"></div></section>
 
         <section id="banks" class="view"><div class="page-head"><div><h1>公共题库</h1><p>公共资料可共同维护，个人导入资料仍然只属于自己的学习空间。</p></div></div><div class="filter-row" style="margin-bottom:14px"><button class="filter active" id="bankTabData" onclick="switchBankTab('data')">公共资料</button><button class="filter" id="bankTabPapers" onclick="switchBankTab('papers')">试卷库</button></div><div id="bankDataPanel"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="primary" onclick="openModal('bankModal')">＋ 收录资料</button></div><div class="filter-row" style="margin-bottom:18px"><button class="filter active">全部</button><button class="filter">语文作文</button><button class="filter">数学试卷</button><button class="filter">英语表达</button><button class="filter">物理</button><button class="filter">化学</button><button class="filter">生物</button></div><div class="card table-card"><table><thead><tr><th>资料名称</th><th>科目</th><th>类型</th><th>来源</th><th>操作</th></tr></thead><tbody id="bankBody"><tr><td><b>高中议论文题库 · 持续更新</b><br><span style="color:var(--muted);font-size:12px">高考、模拟考、月考、诊断性考试</span></td><td>语文</td><td>作文题库</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>高中化学常考易错点</b><br><span style="color:var(--muted);font-size:12px">选择题常识与实验操作专项</span></td><td>化学</td><td>专项训练</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>四川高中近年理科试卷</b><br><span style="color:var(--muted);font-size:12px">可按年级、地区、考试类型筛选</span></td><td>数学 / 物理 / 生物</td><td>试卷库</td><td>公共</td><td><button class="ghost" onclick="toast('筛选功能已打开')">查看</button></td></tr></tbody></table></div></div><div id="bankPapersPanel" style="display:none"><div class="card" style="padding:14px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="form-label">科目<select id="paperSubject"><option>全部</option><option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">类型<select id="paperType"><option>全部</option><option>高考真题</option><option>模拟</option><option>期末</option><option>期中</option><option>月考</option><option>诊断</option><option>专项</option></select></label><label class="form-label">年级<select id="paperGrade"><option>全部</option><option>高一</option><option>高二</option><option>高三</option></select></label><label class="form-label">年份<select id="paperYear"><option>全部</option></select></label><button class="primary" onclick="openModal('paperModal')">＋ 收录试卷</button></div><div id="paperList" class="grid" style="gap:12px"></div></div></section>
 
@@ -267,10 +270,10 @@ C. ...
 D. ..."></textarea></label><label class="form-label" style="display:block;margin-top:12px">答案<input id="questionAnswer" /></label><label class="form-label" style="display:block;margin-top:12px">解析<textarea id="questionAnalysis" rows="4"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('questionModal')">取消</button><button class="primary" onclick="saveTeacherQuestion()">保存题目</button></div></div></div>
   <div id="adminModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>管理员入口</h3><button class="icon-btn" onclick="closeModal('adminModal')">×</button></div><label class="form-label">管理员访问密钥<input id="adminKeyInput" type="password" /></label><div class="modal-actions"><button class="primary" onclick="loadAdminTeachers()">查看教师申请</button></div><div id="adminTeacherList" style="margin-top:14px"></div></div></div>
   <div id="askAiModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>AI 答疑</h3><button class="icon-btn" onclick="closeModal('askAiModal')">×</button></div><div id="askAiContextBox" style="background:#fff8f4;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;white-space:pre-wrap;max-height:140px;overflow:auto"></div><div id="askAiChat" style="margin-top:12px;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><input id="askAiInput" placeholder="例如：为什么这一步这样想？" onkeydown="if(event.key==='Enter')sendAskAi()" style="flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:12px;outline:none" /><button class="primary" onclick="sendAskAi()">发送</button></div></div></div>
-  <div id="essayModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>提交议论文</h3><button class="icon-btn" onclick="closeModal('essayModal')">×</button></div><div class="form-row"><label class="form-label">考试类型<select id="essayExam"><option>高考</option><option>模拟考</option><option>期末考试</option><option>半期考试</option><option>月考</option><option>诊断性考试</option></select></label><label class="form-label">作文题目<input id="essayTitle" placeholder="输入或粘贴作文题目" /></label></div><label class="form-label">作文正文<textarea id="essayText" rows="9" placeholder="可以直接粘贴你的作文，提交后会由后端调用 AI 完成批改。"></textarea></label><div id="essayResult" style="display:none;margin-top:14px;max-height:220px;overflow:auto;background:#fff6f0;border:1px solid #f3dfd5;border-radius:14px;padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('essayModal')">取消</button><button class="primary" onclick="submitEssay()">提交批改</button></div></div></div>
+  <div id="essayModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>提交议论文</h3><button class="icon-btn" onclick="closeModal('essayModal')">×</button></div><div class="form-row"><label class="form-label">考试类型<select id="essayExam"><option>高考</option><option>模拟考</option><option>期末考试</option><option>半期考试</option><option>月考</option><option>诊断性考试</option></select></label><label class="form-label">作文题目<input id="essayTitle" placeholder="输入或粘贴作文题目" /></label></div><div style="margin:8px 0"><button class="ghost" onclick="document.getElementById('essayPhotoInput').click()">拍照识别作文</button><input id="essayPhotoInput" type="file" accept="image/*" style="display:none" onchange="essayPhotoPicked(this)" /><span id="essayPhotoStatus" style="color:var(--muted);font-size:12px;margin-left:8px"></span></div><label class="form-label">作文正文<textarea id="essayText" rows="9" placeholder="可以直接粘贴你的作文，提交后会由后端调用 AI 完成批改。"></textarea></label><div id="essayResult" style="display:none;margin-top:14px;max-height:220px;overflow:auto;background:#fff6f0;border:1px solid #f3dfd5;border-radius:14px;padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('essayModal')">取消</button><button class="primary" onclick="submitEssay()">提交批改</button></div></div></div>
   <div id="promptModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>收录作文题</h3><button class="icon-btn" onclick="closeModal('promptModal')">×</button></div><div class="form-row"><label class="form-label">考试类型<select id="promptExam"><option>高考</option><option>模拟考</option><option>期末</option><option>半期</option><option>月考</option><option>诊断性</option></select></label><label class="form-label">年份<input id="promptYear" type="number" placeholder="2026" /></label></div><label class="form-label">地区 / 卷别<input id="promptRegion" placeholder="例如：成都二诊" /></label><label class="form-label" style="display:block;margin-top:12px">题目主题<input id="promptTitle" placeholder="例如：技术发展掌控时间" /></label><label class="form-label" style="display:block;margin-top:12px">作文材料 / 要求<textarea id="promptText" rows="5" placeholder="粘贴作文材料与写作要求"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('promptModal')">取消</button><button class="primary" onclick="submitPrompt()">收录到题库</button></div></div></div>
   <div id="importModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>导入作业或试卷</h3><button class="icon-btn" onclick="closeModal('importModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="importSubject"><option>数学</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">资料类型<select id="assignmentKind"><option>家庭作业</option><option>试卷</option><option>错题</option><option>专项练习</option></select></label></div><label class="form-label">作业名称<input id="assignmentTitle" placeholder="例如：化学必修一第二章作业" /></label><div class="drop-zone" onclick="document.getElementById('fileInput').click()"><b>点击选择图片</b><span>支持 PNG / JPG，拍照或从相册选</span><input id="fileInput" type="file" accept="image/*" onchange="filePicked(this)" /></div><div id="fileName" style="color:var(--muted);font-size:12px;margin-top:10px"></div><img id="importPreview" style="display:none;max-width:100%;max-height:180px;border-radius:12px;margin-top:10px" /><textarea id="importText" rows="7" style="width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;margin-top:12px;resize:vertical" placeholder="先识别题目，识别出的文字会出现在这里，可以修改"></textarea><div id="assignmentSolution" style="display:none;margin-top:12px;background:#f1f7f4;border:1px solid #dbeee3;border-radius:14px;padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap;max-height:240px;overflow:auto"></div><textarea id="assignmentAnswers" rows="6" style="display:none;width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;margin-top:12px;resize:vertical" placeholder="看完 AI 参考解答后，在这里写你的答案。可以按题号填写，例如：1.B  2.见解析"></textarea><div id="assignmentGrade" style="display:none;margin-top:12px;background:#fff6f0;border:1px solid #f3dfd5;border-radius:14px;padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap;max-height:240px;overflow:auto"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('importModal')">关闭</button><button class="primary" onclick="submitImport()">识别题目</button><button id="solveBtn" class="primary" style="display:none" onclick="solveAssignment()">AI先做题</button><button id="gradeBtn" class="primary" style="display:none" onclick="gradeAssignment()">提交答案批改</button></div></div></div>
-  <div id="wordModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>导入单词书</h3><button class="icon-btn" onclick="closeModal('wordModal')">×</button></div><p style="color:var(--muted);font-size:13px;margin-top:0">每行一个单词，也可以使用“英文,中文”格式。没有中文释义的词会先保存，之后可以补充。</p><textarea id="wordInput" rows="9" placeholder="abandon,放弃\naccurate,准确的\nadapt,适应"></textarea><div class="modal-actions"><button class="ghost" onclick="closeModal('wordModal')">取消</button><button class="primary" onclick="importWords()">导入并开始复习</button></div></div></div>
+  <div id="wordModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>导入单词书</h3><button class="icon-btn" onclick="closeModal('wordModal')">×</button></div><p style="color:var(--muted);font-size:13px;margin-top:0">每行一个单词，也可以使用“英文,中文”格式。没有中文释义的词会先保存，之后可以补充。</p><div class="drop-zone" onclick="document.getElementById('wordPhotoInput').click()"><b>拍照识别导入</b><span>拍下单词表，AI 识别单词并自动补全中文释义</span><input id="wordPhotoInput" type="file" accept="image/*" style="display:none" onchange="wordPhotoPicked(this)" /></div><div id="wordPhotoStatus" style="color:var(--muted);font-size:12px;margin:8px 0"></div><textarea id="wordInput" rows="9" placeholder="abandon,放弃\naccurate,准确的\nadapt,适应"></textarea><div class="modal-actions"><button class="ghost" onclick="closeModal('wordModal')">取消</button><button class="primary" onclick="importWords()">导入并开始复习</button></div></div></div>
   <div id="chemSettingModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>化学每日题量</h3><button class="icon-btn" onclick="closeModal('chemSettingModal')">×</button></div><label class="form-label">每天几道题（1~15）<input id="chemDailyCountInput" type="number" min="1" max="15" value="5" /></label><div class="modal-actions"><button class="ghost" onclick="closeModal('chemSettingModal')">取消</button><button class="primary" onclick="savePracticeCount('化学')">保存</button></div></div></div>
   <div id="bioSettingModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>生物每日题量</h3><button class="icon-btn" onclick="closeModal('bioSettingModal')">×</button></div><label class="form-label">每天几道题（1~15）<input id="bioDailyCountInput" type="number" min="1" max="15" value="5" /></label><div class="modal-actions"><button class="ghost" onclick="closeModal('bioSettingModal')">取消</button><button class="primary" onclick="savePracticeCount('生物')">保存</button></div></div></div>
   <div id="expressionModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>积累英语表达</h3><button class="icon-btn" onclick="closeModal('expressionModal')">×</button></div><label class="form-label">类型<select id="expressionKind"><option>好词</option><option>短语</option><option>句子</option></select></label><label class="form-label" style="display:block;margin-top:12px">英文内容<textarea id="expressionEnglish" rows="3" placeholder="例如：play a vital role in"></textarea></label><label class="form-label" style="display:block;margin-top:12px">中文含义<input id="expressionChinese" placeholder="例如：发挥重要作用" /></label><label class="form-label" style="display:block;margin-top:12px">使用笔记<textarea id="expressionNote" rows="3" placeholder="适合什么作文主题、怎样使用"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('expressionModal')">取消</button><button class="primary" onclick="submitExpression()">保存积累</button></div></div></div>
@@ -489,10 +492,11 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
       if(accountRole === 'student' && id === 'teacher'){ return; }
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
       document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === id));
-      const titles = {home:'学习总览',today:'今日任务',chinese:'语文作文',vocab:'英语词汇',chem:'化学每日练习',bio:'生物每日练习',banks:'公共题库',errors:'我的错题',stats:'学习统计',settings:'设置'};
+      const titles = {home:'学习总览',today:'今日任务',chinese:'语文作文',vocab:'英语词汇',chem:'化学每日练习',bio:'生物每日练习',math:'数学每日一题',banks:'公共题库',errors:'我的错题',stats:'学习统计',settings:'设置'};
       document.getElementById('pageTitle').textContent = titles[id];
       if(id === 'chem') ensurePracticeView('化学', 'chem');
       if(id === 'bio') ensurePracticeView('生物', 'bio');
+      if(id === 'math') ensurePracticeView('数学', 'math');
       window.scrollTo({top:0,behavior:'smooth'});
     }
     document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
@@ -626,37 +630,40 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     }
 
     // ---------- 每日练习（化学 / 生物通用） ----------
-    const practiceState = {'化学': {data:null, loading:false}, '生物': {data:null, loading:false}};
+    const practiceState = {'化学': {data:null, loading:false}, '生物': {data:null, loading:false}, '数学': {data:null, loading:false}};
 
     function pDom(subject){
-      const p = subject === '化学' ? 'chem' : 'bio';
+      const p = subject === '化学' ? 'chem' : (subject === '生物' ? 'bio' : 'math');
       return {chapter:p+'Chapter', count:p+'CountNow', questions:p+'Questions', note:p+'ProgressNote'};
     }
+
     function ensurePracticeView(subject, name){
       const st = practiceState[subject];
       if(st.data || st.loading) return;
       syncPracticeControls(subject);
-      if(!planEnabled(name)){
-        const d = pDom(subject);
-        document.getElementById(d.note).textContent = '每日练习已在设置中关闭，可点「开始练习」手动出题。';
-        document.getElementById(d.questions).innerHTML = '';
-        return;
-      }
-      loadPractice(subject);
+      const d = pDom(subject);
+      const noteEl = document.getElementById(d.note), boxEl = document.getElementById(d.questions);
+      if(noteEl) noteEl.textContent = subject === '数学' ? '选好难度后点「开始」，题目才会出现。' : '准备好后点击「开始练习」，题目才会生成。';
+      if(boxEl) boxEl.innerHTML = '';
     }
+
     function pCount(subject){
+      if(subject === '数学') return 1;
       const key = subject === '化学' ? 'chem_daily_count' : 'bio_daily_count';
       return Math.max(1, Math.min(15, Number((profile.settings || {})[key] || 5)));
     }
+
     function pChapterSaved(subject){
+      if(subject === '数学') return (profile.settings || {}).math_chapter || '3星';
       const key = subject === '化学' ? 'chem_chapter' : 'bio_chapter';
       return (profile.settings || {})[key] || '全随机';
     }
+
     function syncPracticeControls(subject){
       const d = pDom(subject);
       const ch = document.getElementById(d.chapter), ct = document.getElementById(d.count);
       if(ch) ch.value = pChapterSaved(subject);
-      if(ct) ct.value = pCount(subject);
+      if(ct && subject !== '数学') ct.value = pCount(subject);
     }
     async function startPractice(subject){ practiceState[subject].data = null; await loadPractice(subject); }
 
@@ -676,7 +683,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
         if(!res.ok) throw new Error(data.error || '出题失败');
         st.data = data.practice;
         renderPractice(subject);
-        const key = subject === '化学' ? 'chem_chapter' : 'bio_chapter';
+        const key = subject === '化学' ? 'chem_chapter' : (subject === '生物' ? 'bio_chapter' : 'math_chapter');
         if((profile.settings || {})[key] !== chapter){
           const settings = Object.assign({}, profile.settings || {}, {[key]: chapter});
           profile.settings = settings;
@@ -1136,6 +1143,52 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     async function parseTeacherFile(){if(!teacherImageData){toast('请先选择图片');return;}const box=document.getElementById('teacherParsedList');box.textContent='正在识别和拆题…';try{const res=await apiPost('/api/teacher/parse-image',{image:teacherImageData,subject:document.getElementById('teacherFileSubject').value});const d=await res.json();if(!res.ok)throw new Error(d.error||'解析失败');teacherParsedQuestions=d.questions||[];box.innerHTML=teacherParsedQuestions.map((q,i)=>`<label style="display:block;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px"><input type="checkbox" id="parsedQ${i}" checked> ${esc(q.stem||'')}</label>`).join('')||'没有识别到题目';toast('解析完成，请确认后保存');}catch(e){box.textContent=e.message;}}
     async function saveParsedQuestions(){const selected=teacherParsedQuestions.filter((q,i)=>{const el=document.getElementById('parsedQ'+i);return el&&el.checked;});if(!selected.length){toast('没有选中的题目');return;}try{for(const q of selected){await sb('question_items',{method:'POST',body:{subject:currentTeacherSubject,paper_id:currentTeacherPaperId,stem:q.stem||'',options:q.options||[],answer:q.answer||'',analysis:q.analysis||'',source_type:q.source_type||'教师上传',source_name:q.source_name||'教师上传文件'},prefer:'return=minimal'});}closeModal('teacherFileModal');currentTeacherPaperId=null;await loadTeacherData();toast('题目已保存到独立题库');}catch(e){toast('保存失败：'+e.message);}}
 
+    // ---------- 拍照导入 ----------
+    function openHomeworkImport(subject){
+      resetAssignmentModal();
+      const sel=document.getElementById('importSubject');
+      if(sel) sel.value=subject;
+      openModal('importModal');
+    }
+
+    function essayPhotoPicked(input){
+      const f=input.files[0]; if(!f) return;
+      const status=document.getElementById('essayPhotoStatus');
+      status.textContent='正在识别…';
+      const reader=new FileReader();
+      reader.onload=async ()=>{
+        try{
+          const res=await apiPost('/api/ocr',{image:reader.result, mode:'essay'});
+          const data=await res.json();
+          if(!res.ok) throw new Error(data.error||'识别失败');
+          const box=document.getElementById('essayText');
+          box.value = box.value.trim() ? (box.value.trim()+ '\n' + (data.text||'')) : (data.text||'');
+          status.textContent='已识别，已填入正文';
+        }catch(e){ status.textContent='识别失败：'+e.message; }
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function wordPhotoPicked(input){
+      const f=input.files[0]; if(!f) return;
+      const status=document.getElementById('wordPhotoStatus');
+      status.textContent='正在识别单词…';
+      const reader=new FileReader();
+      reader.onload=async ()=>{
+        try{
+          const res=await apiPost('/api/vocab/parse-image',{image:reader.result});
+          const data=await res.json();
+          if(!res.ok) throw new Error(data.error||'识别失败');
+          const list=data.words||[];
+          const text=list.map(w=>w.en + (w.zh?','+w.zh:'')).join('\n');
+          const box=document.getElementById('wordInput');
+          box.value = box.value.trim() ? (box.value.trim()+'\n'+text) : text;
+          status.textContent='识别到 '+list.length+' 个单词，已填入下方，确认后点「导入并开始复习」';
+        }catch(e){ status.textContent='识别失败：'+e.message; }
+      };
+      reader.readAsDataURL(f);
+    }
+
     // ---------- AI 答疑 ----------
     let askAiContext = '', askAiMessages = [], askAiBusy = false;
 
@@ -1405,6 +1458,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     function closeAndToast(id,msg){ closeModal(id); toast(msg); }
     let importImage = null;
     let currentAssignmentId = null;
+    let lastAssignmentContext = '';
 
     function resetAssignmentModal(){
       importImage = null; currentAssignmentId = null;
@@ -1490,7 +1544,13 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
         const res = await apiPost('/api/assignment/grade', {assignment_id:currentAssignmentId, user_answers:answers});
         const data = await res.json();
         if(!res.ok){ box.textContent='批改失败：'+(data.error||'未知错误'); return; }
-        box.textContent = formatGrade(data.result || {}, data.saved_errors || 0);
+        const gradeText = formatGrade(data.result || {}, data.saved_errors || 0);
+        box.textContent = gradeText;
+        lastAssignmentContext = '科目：'+document.getElementById('importSubject').value+'\n题目：'+document.getElementById('importText').value+'\n我的答案：'+answers+'\n批改结果：'+gradeText;
+        const askBtn=document.createElement('button');
+        askBtn.className='ghost'; askBtn.style.marginTop='10px'; askBtn.textContent='AI 答疑';
+        askBtn.onclick=()=>openAskAiWithContext(lastAssignmentContext);
+        box.appendChild(askBtn);
         try { errors = await sb('errors', {query:'select=*&order=created_at.desc'}); renderErrors(); renderStats(); } catch(e){}
         toast('批改完成，错题已保存');
       } catch(e){ box.textContent='请求失败：'+e.message; }
