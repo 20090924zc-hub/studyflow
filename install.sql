@@ -659,11 +659,14 @@ create or replace function public.protect_profile_role() returns trigger languag
 drop trigger if exists protect_profile_role on public.profiles;
 create trigger protect_profile_role before update on public.profiles for each row execute function public.protect_profile_role();
 revoke insert,update,delete on public.teacher_profiles from authenticated;
+drop policy if exists teacher_profiles_insert_self on public.teacher_profiles;
+drop policy if exists teacher_profiles_update_self on public.teacher_profiles;
 grant insert(id,name,subject,status) on public.teacher_profiles to authenticated;
 drop policy if exists teacher_profiles_apply on public.teacher_profiles;
 create policy teacher_profiles_apply on public.teacher_profiles for insert to authenticated with check(id=auth.uid() and status='pending' and subject in ('语文','数学','英语','物理','化学','生物') and approved_at is null and approved_by is null);
 drop policy if exists student_profiles_write_teacher on public.student_profiles;
-revoke update on public.student_profiles from authenticated;
+revoke insert,update,delete on public.student_profiles from authenticated;
+drop policy if exists student_profiles_insert_self on public.student_profiles;
 grant update(name) on public.student_profiles to authenticated;
 -- Students cannot write model results, private exercise keys or grading status.
 revoke insert,update,delete on public.task_submissions from authenticated;
