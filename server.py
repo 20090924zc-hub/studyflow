@@ -377,13 +377,14 @@ AI参考解答：
 
 @app.post("/api/practice/today")
 def practice_today():
-    """取今天的练习；没有就现场出题并缓存。"""
+    """取今天的练习；没有就现场出题并缓存。章节或题量变了会重新生成。"""
     user, err = require_user()
     if err:
         return err
     token = bearer_token()
     data = request.get_json(silent=True) or {}
     subject = (data.get("subject") or "化学").strip()
+    chapter = (data.get("chapter") or "全随机").strip()
     try:
         count = int(data.get("count") or 5)
     except (TypeError, ValueError):
@@ -392,19 +393,30 @@ def practice_today():
 
     today = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d")
     q = urlparse.quote(subject)
+    existing_id = None
     try:
         rows = supabase_rest(token, f"practice_daily?subject=eq.{q}&practice_date=eq.{today}&select=*", "GET")
         if rows:
-            return jsonify({"practice": rows[0]})
+            row = rows[0]
+            same_chapter = (row.get("chapter") or "全随机") == chapter
+            same_count = len(row.get("questions") or []) == count
+            if same_chapter and same_count:
+                return jsonify({"practice": row})
+            existing_id = row["id"]
     except Exception as exc:
         return jsonify({"error": "读取练习失败：" + str(exc)}), 502
 
     if not API_KEY:
         return jsonify({"error": "还没有配置 DeepSeek API Key"}), 500
 
+    if chapter == "全随机":
+        scope = "高中化学全部内容，重点覆盖常考易错点：化学与生活常识、物质分类与俗名、离子检验、除杂、气体制备、实验基本操作、氧化还原、离子方程式、元素化合物等。"
+    else:
+        scope = f"只考这个章节范围：{chapter}。同时优先覆盖该章节的常考易错点和实验操作。"
+
     prompt = f"""你是高中化学老师，请为一名中国高中生出 {count} 道单项选择题，用于每日提分练习。
+{scope}
 要求：
-- 侧重常考易错点：化学与生活常识、物质分类与俗名、离子检验、除杂、气体制备、实验基本操作（容量瓶、蒸馏、分液、萃取、过滤、称量、洗涤）、氧化还原、离子方程式、元素化合物等。
 - 每题 4 个选项 A-D，只有一个正确，不要超纲，不要重复。
 - 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
 {{"category":"常识题|实验操作|重难点","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"]}}
@@ -440,15 +452,17 @@ def practice_today():
         return jsonify({"error": "AI出题结果无法使用，请稍后重试"}), 502
 
     try:
+        if existing_id:
+            updated = supabase_rest(token, f"practice_daily?id=eq.{existing_id}", "PATCH", {
+                "chapter": chapter, "questions": cleaned, "answers": {}, "completed_at": None,
+            }, "return=representation")
+            return jsonify({"practice": updated[0]})
         created = supabase_rest(token, "practice_daily", "POST", {
-            "subject": subject,
-            "practice_date": today,
-            "questions": cleaned,
+            "subject": subject, "practice_date": today, "chapter": chapter, "questions": cleaned,
         }, "return=representation")
         return jsonify({"practice": created[0]})
     except Exception as exc:
         return jsonify({"error": "保存练习失败：" + str(exc)}), 502
-
 
 @app.get("/")
 def index():
