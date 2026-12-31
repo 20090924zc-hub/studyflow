@@ -233,7 +233,7 @@
 
         <section id="vocab" class="view"><div class="page-head"><div><h1>英语词汇</h1><p>新词学习、到期复习和作文表达积累集中在这里。</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" onclick="openModal('expressionModal')">＋ 积累表达</button><button class="primary" onclick="openModal('wordModal')">＋ 导入单词</button></div></div><div class="notice">复习算法采用“新词 + 到期复习”结构。认识会拉长间隔，模糊会缩短间隔，不认识会在本轮再次出现。后续可替换为 FSRS 或接入更完整的词典服务。</div><div class="vocab-layout"><div class="card word-card"><span class="word-label" id="wordProgress">今日复习 0 / 0</span><div class="word" id="wordText">暂无单词</div><div class="phonetic" id="wordPhonetic">导入你的单词书开始学习</div><div class="word-answer hidden" id="wordAnswer"></div><button class="ghost" id="showAnswerBtn" onclick="showAnswer()">显示中文</button><div class="review-actions" style="margin-top:14px"><button class="again" onclick="rateWord('again')">不认识</button><button class="fuzzy" onclick="rateWord('hard')">模糊</button><button class="know" onclick="rateWord('good')">认识</button></div></div><div class="card word-side"><h3>词汇学习概况</h3><div class="mini-stat"><span>词库总量</span><b id="wordTotal">0</b></div><div class="mini-stat"><span>今日新词</span><b id="wordNew">0 / 2</b></div><div class="mini-stat"><span>待复习</span><b id="wordDue">0</b></div><div class="mini-stat"><span>已掌握</span><b id="wordMastered">0</b></div><h3 style="margin-top:25px">近七天学习量</h3><div class="chart"><i class="bar" style="height:35%"><small>一</small></i><i class="bar" style="height:50%"><small>二</small></i><i class="bar" style="height:28%"><small>三</small></i><i class="bar" style="height:72%"><small>四</small></i><i class="bar" style="height:45%"><small>五</small></i><i class="bar" style="height:85%"><small>六</small></i><i class="bar" style="height:58%"><small>日</small></i></div></div></div><div class="card" style="margin-top:18px;padding:22px"><div class="section-title" style="margin:0 0 14px"><h3>作文表达积累</h3><a onclick="openModal('expressionModal')">添加一条</a></div><div id="expressionList" style="display:grid;gap:10px"><div style="color:var(--muted);font-size:13px">还没有积累内容</div></div></div></section>
 
-        <section id="chem" class="view"><div class="page-head"><div><h1>化学每日练习</h1><p>每天一点，专攻常考易错点、实验操作和重难点。</p></div><button class="ghost" onclick="reloadChemPractice()">重新加载</button></div><div class="notice" id="chemProgressNote">进入页面后会自动准备今天的题目。</div><div id="chemQuestions"></div></section>
+        <section id="chem" class="view"><div class="page-head"><div><h1>化学每日练习</h1><p>每天一点，专攻常考易错点、实验操作和重难点。</p></div></div><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="chemChapter"><option>全随机</option><option>必修一 第1章 物质及其变化</option><option>必修一 第2章 海水中的重要元素——钠和氯</option><option>必修一 第3章 铁 金属材料</option><option>必修一 第4章 物质结构 元素周期律</option><option>必修二 第5章 化工生产中的重要非金属元素</option><option>必修二 第6章 化学反应与能量</option><option>必修二 第7章 有机化合物</option><option>必修二 第8章 化学与可持续发展</option><option>选必1 第1章 化学反应的热效应</option><option>选必1 第2章 化学反应速率与化学平衡</option><option>选必1 第3章 水溶液中的离子反应与平衡</option><option>选必1 第4章 化学反应与电能</option><option>选必2 第1章 原子结构与性质</option><option>选必2 第2章 分子结构与性质</option><option>选必2 第3章 晶体结构与性质</option><option>选必3 第1章 有机化合物的结构特点与研究方法</option><option>选必3 第2章 烃</option><option>选必3 第3章 烃的衍生物</option><option>选必3 第4章 生物大分子</option><option>选必3 第5章 合成高分子</option><option>实验操作专项</option></select></label><label class="form-label" style="width:110px">题目数量<input id="chemCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startChemPractice()">开始练习 / 换一组</button></div><div class="notice" id="chemProgressNote">进入页面后会自动准备今天的题目。</div><div id="chemQuestions"></div></section>
 
         <section id="banks" class="view"><div class="page-head"><div><h1>公共题库</h1><p>公共资料可共同维护，个人导入资料仍然只属于自己的学习空间。</p></div><button class="primary" onclick="openModal('bankModal')">＋ 收录资料</button></div><div class="filter-row" style="margin-bottom:18px"><button class="filter active">全部</button><button class="filter">语文作文</button><button class="filter">数学试卷</button><button class="filter">英语表达</button><button class="filter">物理</button><button class="filter">化学</button><button class="filter">生物</button></div><div class="card table-card"><table><thead><tr><th>资料名称</th><th>科目</th><th>类型</th><th>来源</th><th>操作</th></tr></thead><tbody id="bankBody"><tr><td><b>高中议论文题库 · 持续更新</b><br><span style="color:var(--muted);font-size:12px">高考、模拟考、月考、诊断性考试</span></td><td>语文</td><td>作文题库</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>高中化学常考易错点</b><br><span style="color:var(--muted);font-size:12px">选择题常识与实验操作专项</span></td><td>化学</td><td>专项训练</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>四川高中近年理科试卷</b><br><span style="color:var(--muted);font-size:12px">可按年级、地区、考试类型筛选</span></td><td>数学 / 物理 / 生物</td><td>试卷库</td><td>公共</td><td><button class="ghost" onclick="toast('筛选功能已打开')">查看</button></td></tr></tbody></table></div></section>
 
@@ -398,7 +398,7 @@
       document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === id));
       const titles = {home:'学习总览',today:'今日任务',vocab:'英语词汇',chem:'化学每日练习',banks:'公共题库',errors:'我的错题',stats:'学习统计',settings:'设置'};
       document.getElementById('pageTitle').textContent = titles[id];
-      if(id === 'chem' && !chemDaily && !chemLoading) loadChemPractice();
+      if(id === 'chem' && !chemDaily && !chemLoading){ syncChemControls(); loadChemPractice(); }
       window.scrollTo({top:0,behavior:'smooth'});
     }
     document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
@@ -447,20 +447,37 @@
 
     // ---------- 化学每日练习 ----------
     function chemCount(){ return Math.max(1, Math.min(15, Number((profile.settings || {}).chem_daily_count || 5))); }
+    function chemChapterSaved(){ return (profile.settings || {}).chem_chapter || '全随机'; }
 
-    async function reloadChemPractice(){ chemDaily = null; await loadChemPractice(); }
+    function syncChemControls(){
+      const ch = document.getElementById('chemChapter');
+      const ct = document.getElementById('chemCountNow');
+      if(ch) ch.value = chemChapterSaved();
+      if(ct) ct.value = chemCount();
+    }
+
+    async function startChemPractice(){ chemDaily = null; await loadChemPractice(); }
 
     async function loadChemPractice(){
       if(chemLoading) return;
       chemLoading = true;
+      const chapterEl = document.getElementById('chemChapter');
+      const countEl = document.getElementById('chemCountNow');
+      const chapter = (chapterEl && chapterEl.value) || chemChapterSaved();
+      const count = Math.max(1, Math.min(15, Number((countEl && countEl.value) || chemCount())));
       const box = document.getElementById('chemQuestions');
       box.innerHTML = '<div class="card" style="padding:24px;color:var(--muted);font-size:13px">正在准备今天的化学题，可能要等十几秒…</div>';
       try {
-        const res = await apiPost('/api/practice/today', {subject:'化学', count: chemCount()});
+        const res = await apiPost('/api/practice/today', {subject:'化学', count, chapter});
         const data = await res.json();
         if(!res.ok) throw new Error(data.error || '出题失败');
         chemDaily = data.practice;
         renderChemQuestions();
+        if((profile.settings || {}).chem_chapter !== chapter){
+          const settings = Object.assign({}, profile.settings || {}, {chem_chapter: chapter});
+          profile.settings = settings;
+          try { await sb('profiles', {method:'PATCH', query:'id=eq.'+session.user.id, body:{settings}, prefer:'return=minimal'}); } catch(e){}
+        }
       } catch(e){
         box.innerHTML = '<div class="card" style="padding:24px;color:#d75e47;font-size:13px">' + esc(e.message) + '</div>';
       } finally { chemLoading = false; }
@@ -471,10 +488,10 @@
       const qs = (chemDaily && chemDaily.questions) || [];
       const ans = ((chemDaily && chemDaily.answers) || {});
       const answered = Object.keys(ans).length;
-      document.getElementById('chemProgressNote').textContent = chemDaily && chemDaily.completed_at
+      document.getElementById('chemProgressNote').textContent = (chemDaily && chemDaily.chapter ? '章节：' + chemDaily.chapter + '　' : '') + (chemDaily && chemDaily.completed_at
         ? '今日已打卡完成，共 ' + qs.length + ' 题。'
-        : '今日进度 ' + answered + ' / ' + qs.length + ' 题' + (answered < qs.length ? '，做完自动打卡。' : '');
-      if(!qs.length){ box.innerHTML = '<div class="card" style="padding:20px;color:var(--muted);font-size:13px">今天还没有题目，点右上角重新加载。</div>'; return; }
+        : '今日进度 ' + answered + ' / ' + qs.length + ' 题' + (answered < qs.length ? '，做完自动打卡。' : ''));
+      if(!qs.length){ box.innerHTML = '<div class="card" style="padding:20px;color:var(--muted);font-size:13px">今天还没有题目，点「开始练习」。</div>'; return; }
       box.innerHTML = qs.map((q, i) => {
         const chosen = ans[i];
         const isDone = chosen !== undefined;
