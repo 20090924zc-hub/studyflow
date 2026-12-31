@@ -390,7 +390,10 @@ def practice_today():
         count = int(data.get("count") or 5)
     except (TypeError, ValueError):
         count = 5
-    count = max(1, min(15, count))
+    if mode == "recite":
+        count = max(20, min(30, count))
+    else:
+        count = max(1, min(15, count))
     store_subject = subject + "背诵" if mode == "recite" else subject
 
     today = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d")
@@ -401,8 +404,10 @@ def practice_today():
         if rows:
             row = rows[0]
             same_chapter = (row.get("chapter") or "全随机") == chapter
-            same_count = len(row.get("questions") or []) == count
-            if same_chapter and same_count:
+            qs = row.get("questions") or []
+            same_count = len(qs) == count
+            valid_format = mode != "recite" or (qs and isinstance(qs[0], dict) and "statement" in qs[0])
+            if same_chapter and same_count and valid_format:
                 return jsonify({"practice": row})
             existing_id = row["id"]
     except Exception as exc:
@@ -413,12 +418,14 @@ def practice_today():
 
     if mode == "recite":
         scope = "高中生物全部内容" if chapter == "全随机" else f"只围绕这个章节：{chapter}"
-        prompt = f"""你是高中生物老师，请围绕{scope}整理 {count} 张知识点背诵卡，供高中生自查背诵。
+        prompt = f"""你是高中生物老师，请围绕{scope}出 {count} 道知识点检测题，用于背诵检查，题型混合：判断题和填空题各占一半左右。
 要求：
-- 每张卡用一个问题或关键词提示（prompt），答案是分点简述的要点（answer，100 字以内）。
+- 判断题结构：{{"type":"判断","topic":"知识点名称","statement":"一句陈述，让学生判断对错","answer":"对","explanation":"解析","tags":["章节或主题"]}}
+  其中 answer 只能是 "对" 或 "错"，错的陈述要改在容易混淆的地方。
+- 填空题结构：{{"type":"填空","topic":"知识点名称","statement":"一句话，空处用 ___ 表示","answer":"标准答案","explanation":"解析","tags":["章节或主题"]}}
+  填空题的答案要简短（词语或短语），每句只留一个空；如果有多种写法，answer 用 / 隔开。
 - 覆盖高频考点和易错点，不要重复。
-- 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
-{{"topic":"知识点名称","prompt":"背诵提示（问题或关键词）","answer":"要点答案","tags":["所属章节或主题"]}}
+- 只输出 JSON 数组，不要 Markdown，不要解释文字。
 """
     elif subject == "生物":
         if chapter == "全随机":
@@ -460,12 +467,20 @@ def practice_today():
         if not isinstance(it, dict):
             continue
         if mode == "recite":
-            if not it.get("prompt") or not it.get("answer"):
+            ans = str(it.get("answer") or "").strip()
+            typ = str(it.get("type") or "").strip()
+            if typ not in ("判断", "填空"):
+                typ = "判断" if ans in ("对", "错") else "填空"
+            if not it.get("statement") or not ans:
+                continue
+            if typ == "判断" and ans not in ("对", "错"):
                 continue
             cleaned.append({
+                "type": typ,
                 "topic": it.get("topic") or "知识点",
-                "prompt": it.get("prompt"),
-                "answer": it.get("answer"),
+                "statement": it.get("statement"),
+                "answer": ans,
+                "explanation": it.get("explanation") or "",
                 "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
             })
             continue
