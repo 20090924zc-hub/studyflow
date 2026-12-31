@@ -377,22 +377,24 @@ AI参考解答：
 
 @app.post("/api/practice/today")
 def practice_today():
-    """取今天的练习；没有就现场出题并缓存。章节或题量变了会重新生成。"""
+    """取今天的练习/背诵内容；没有就现场生成并缓存。章节或题量变了会重新生成。"""
     user, err = require_user()
     if err:
         return err
     token = bearer_token()
     data = request.get_json(silent=True) or {}
     subject = (data.get("subject") or "化学").strip()
+    mode = (data.get("mode") or "quiz").strip()
     chapter = (data.get("chapter") or "全随机").strip()
     try:
         count = int(data.get("count") or 5)
     except (TypeError, ValueError):
         count = 5
     count = max(1, min(15, count))
+    store_subject = subject + "背诵" if mode == "recite" else subject
 
     today = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d")
-    q = urlparse.quote(subject)
+    q = urlparse.quote(store_subject)
     existing_id = None
     try:
         rows = supabase_rest(token, f"practice_daily?subject=eq.{q}&practice_date=eq.{today}&select=*", "GET")
@@ -409,7 +411,16 @@ def practice_today():
     if not API_KEY:
         return jsonify({"error": "还没有配置 DeepSeek API Key"}), 500
 
-    if subject == "生物":
+    if mode == "recite":
+        scope = "高中生物全部内容" if chapter == "全随机" else f"只围绕这个章节：{chapter}"
+        prompt = f"""你是高中生物老师，请围绕{scope}整理 {count} 张知识点背诵卡，供高中生自查背诵。
+要求：
+- 每张卡用一个问题或关键词提示（prompt），答案是分点简述的要点（answer，100 字以内）。
+- 覆盖高频考点和易错点，不要重复。
+- 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
+{{"topic":"知识点名称","prompt":"背诵提示（问题或关键词）","answer":"要点答案","tags":["所属章节或主题"]}}
+"""
+    elif subject == "生物":
         if chapter == "全随机":
             scope = "高中生物全部内容，重点覆盖常考易错点：细胞结构与功能、细胞代谢（酶、ATP、光合作用与呼吸作用）、遗传规律、基因表达、变异与进化、内环境与稳态、神经-体液-免疫调节、植物激素调节、生态系统、生物技术与工程等。"
         else:
@@ -436,17 +447,27 @@ def practice_today():
     try:
         raw = chat([{"role": "user", "content": prompt}], temperature=0.4)
     except Exception as exc:
-        return jsonify({"error": "AI出题失败：" + str(exc)}), 502
+        return jsonify({"error": "AI生成失败：" + str(exc)}), 502
 
     items = parse_model_json(raw)
     if isinstance(items, dict):
-        items = items.get("questions") or []
+        items = items.get("questions") or items.get("items") or []
     if not isinstance(items, list) or not items:
-        return jsonify({"error": "AI出题格式异常，请稍后重试"}), 502
+        return jsonify({"error": "AI生成格式异常，请稍后重试"}), 502
 
     cleaned = []
     for it in items:
         if not isinstance(it, dict):
+            continue
+        if mode == "recite":
+            if not it.get("prompt") or not it.get("answer"):
+                continue
+            cleaned.append({
+                "topic": it.get("topic") or "知识点",
+                "prompt": it.get("prompt"),
+                "answer": it.get("answer"),
+                "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
+            })
             continue
         options = it.get("options") or []
         answer = str(it.get("answer") or "").strip().upper()[:1]
@@ -461,7 +482,8 @@ def practice_today():
             "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
         })
     if not cleaned:
-        return jsonify({"error": "AI出题结果无法使用，请稍后重试"}), 502
+        return jsonify({"error": "AI生成结果无法使用，请稍后重试"}), 502
+    cleaned = cleaned[:count]
 
     try:
         if existing_id:
@@ -470,11 +492,11 @@ def practice_today():
             }, "return=representation")
             return jsonify({"practice": updated[0]})
         created = supabase_rest(token, "practice_daily", "POST", {
-            "subject": subject, "practice_date": today, "chapter": chapter, "questions": cleaned,
+            "subject": store_subject, "practice_date": today, "chapter": chapter, "questions": cleaned,
         }, "return=representation")
         return jsonify({"practice": created[0]})
     except Exception as exc:
-        return jsonify({"error": "保存练习失败：" + str(exc)}), 502
+        return jsonify({"error": "保存失败：" + str(exc)}), 502
 
 @app.get("/")
 def index():
