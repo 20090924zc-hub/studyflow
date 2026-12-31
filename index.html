@@ -223,7 +223,7 @@
     </aside>
 
     <main>
-      <header class="topbar"><h2 id="pageTitle">学习总览</h2><div class="top-actions"><span class="date-pill" id="todayDate"></span><button class="icon-btn" onclick="openModal('quickModal')">＋</button><button class="icon-btn" style="width:auto;padding:0 10px;font-size:12px;font-weight:700" onclick="openModal('adminModal')">管理员</button><button class="icon-btn" onclick="switchView('settings')">⚙</button></div></header>
+      <header class="topbar"><h2 id="pageTitle">学习总览</h2><div class="top-actions"><span class="date-pill" id="todayDate"></span><button class="icon-btn" id="topQuick" onclick="openModal('quickModal')">＋</button><button class="icon-btn" id="topAdmin" style="width:auto;padding:0 10px;font-size:12px;font-weight:700" onclick="openModal('adminModal')">管理员</button><button class="icon-btn" id="topSettings" onclick="switchView('settings')">⚙</button></div></header>
       <div class="content">
         <section id="home" class="view active">
           <div class="hero"><div><h1 id="greeting">今天也要加油</h1><p>把今天该做的事情完成，进步就会留下痕迹。</p></div><div class="hero-right"><div class="streak"><strong id="streakNum">0</strong><span>天连续学习</span></div><button class="primary" onclick="switchView('today')">开始今日任务 →</button></div></div>
@@ -235,7 +235,7 @@
           <div class="tool-row"><button class="tool" onclick="openModal('essayModal')"><span>✎</span><b>提交议论文</b><span>AI批改后进入历史记录</span></button><button class="tool" onclick="openModal('importModal')"><span>⇧</span><b>导入作业或试卷</b><span>数学、物理、化学、生物</span></button><button class="tool" onclick="switchView('vocab')"><span>Aa</span><b>开始背单词</b><span>新词与到期复习</span></button><button class="tool" onclick="switchView('errors')"><span>△</span><b>复习我的错题</b><span>查看解析与变式任务</span></button></div>
         </section>
 
-        <section id="teacher" class="view"><div class="page-head"><div><h1>教师工作台</h1><p id="teacherIdentity">教师端</p></div><div style="display:flex;gap:8px"><button class="ghost" onclick="openModal('teacherFileModal')">上传文件解析</button><button class="primary" onclick="openModal('questionModal')">＋ 新增题目</button></div></div><div class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">给学生布置任务</h3><div class="form-row"><label class="form-label">学生<select id="teacherStudentSelect"></select></label><label class="form-label">任务名称<input id="teacherTaskTitle" placeholder="例如：高三化学一诊错题训练" /></label></div><label class="form-label">说明<textarea id="teacherTaskInstruction" rows="3" placeholder="完成要求、截止时间等"></textarea></label><div id="teacherQuestionList" style="margin-top:12px"></div><div class="modal-actions"><button class="primary" onclick="assignTeacherTask()">布置任务</button></div></div><div class="section-title"><h3>已布置任务</h3></div><div id="teacherTaskList" class="grid" style="gap:12px"></div></section>
+        <section id="teacher" class="view"><div class="page-head"><div><h1>教师工作台</h1><p id="teacherIdentity">教师端</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="openModal('teacherFileModal')">上传文件解析</button><button class="primary" onclick="openModal('questionModal')">＋ 新增题目</button><button class="ghost" onclick="logout()">退出教师账号</button></div></div><div class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">给学生布置任务</h3><div class="form-row"><label class="form-label">学生<select id="teacherStudentSelect"></select></label><label class="form-label">任务名称<input id="teacherTaskTitle" placeholder="例如：高三化学一诊错题训练" /></label></div><label class="form-label">说明<textarea id="teacherTaskInstruction" rows="3" placeholder="完成要求、截止时间等"></textarea></label><div id="teacherQuestionList" style="margin-top:12px"></div><div class="modal-actions"><button class="primary" onclick="assignTeacherTask()">布置任务</button></div></div><div class="section-title"><h3>已布置任务</h3></div><div id="teacherTaskList" class="grid" style="gap:12px"></div></section>
 
         <section id="today" class="view"><div class="page-head"><div><h1>今日任务</h1><p id="taskSubtitle">根据你的重点科目安排，完成后会计入学习记录。</p></div><button class="primary" onclick="openModal('taskModal')">＋ 添加任务</button></div><div id="assignedTasksCard" class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">教师布置的任务</h3><div id="assignedTaskList"></div></div><div class="today-layout"><div class="card task-list"><div id="taskList"></div></div><div class="card focus-card"><h3>今日学习建议</h3><div class="focus-main"><span>重点突破</span><strong>化学 · 生物</strong><p>优先完成每日练习，再安排错题复习。</p></div><div class="focus-list"><div class="focus-item"><i class="tiny-dot"></i>化学常识题与实验操作题</div><div class="focus-item"><i class="tiny-dot"></i>生物知识点主动回忆</div><div class="focus-item"><i class="tiny-dot"></i>英语复习到期词汇</div><div class="focus-item"><i class="tiny-dot"></i>数学、物理导入作业后整理错题</div></div></div></div></section>
 
@@ -292,6 +292,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     let papers = [];
     let practiceRows = [];
     let assignedTasks = [];
+    let teacherSubmissions = [];
     let currentAssignedTask = null;
     let currentWordIndex = 0, reviewedToday = 0;
 
@@ -395,14 +396,37 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
         }
         await loadAll();
         document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('teacherNav').style.display = accountRole === 'teacher' ? '' : 'none';
         init();
-        if(accountRole === 'teacher'){ switchView('teacher'); await loadTeacherData(); }
+        applyRoleUI();
+        if(accountRole === 'teacher'){
+          const who = await sb('teacher_profiles', {query:'select=name,subject&limit=1'}).catch(() => []);
+          if(who && who[0]) document.getElementById('teacherIdentity').textContent = who[0].name + ' · ' + who[0].subject + '教师';
+          switchView('teacher'); await loadTeacherData();
+        } else {
+          switchView('home');
+        }
       } catch(e){
         clearSession();
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('loginError').textContent = '登录状态已失效，请重新登录：' + e.message;
       }
+    }
+
+    function applyRoleUI(){
+      const isTeacher = accountRole === 'teacher';
+      document.querySelectorAll('.nav button').forEach(btn => {
+        const isTeacherButton = btn.dataset.view === 'teacher';
+        btn.style.display = isTeacher ? (isTeacherButton ? '' : 'none') : (isTeacherButton ? 'none' : '');
+      });
+      document.querySelectorAll('.view').forEach(view => {
+        view.style.display = isTeacher ? (view.id === 'teacher' ? 'block' : 'none') : (view.id === 'teacher' ? 'none' : '');
+      });
+      const quick=document.getElementById('topQuick'), settings=document.getElementById('topSettings');
+      if(quick) quick.style.display = isTeacher ? 'none' : '';
+      if(settings) settings.style.display = isTeacher ? 'none' : '';
+      const label=document.querySelector('.profile-mini .profile-text span');
+      if(label) label.textContent = isTeacher ? '教师端' : '学生端';
+      document.getElementById('teacherNav').style.display = isTeacher ? '' : 'none';
     }
 
     function logout(){ clearSession(); document.getElementById('loginScreen').classList.remove('hidden'); toast('已退出登录'); }
@@ -460,6 +484,8 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     }
 
     function switchView(id) {
+      if(accountRole === 'teacher' && id !== 'teacher'){ return; }
+      if(accountRole === 'student' && id === 'teacher'){ return; }
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
       document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === id));
       const titles = {home:'学习总览',today:'今日任务',chinese:'语文作文',vocab:'英语词汇',chem:'化学每日练习',bio:'生物每日练习',banks:'公共题库',errors:'我的错题',stats:'学习统计',settings:'设置'};
@@ -1183,6 +1209,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
         teacherStudents = await sb('student_profiles', {query:'select=*&order=name.asc'});
         teacherQuestions = await sb('question_items', {query:'select=*&order=created_at.desc'});
         teacherTasks = await sb('teacher_tasks', {query:'select=*&order=created_at.desc'});
+        teacherSubmissions = await sb('task_submissions', {query:'select=*&order=submitted_at.desc'}).catch(() => []);
         const select=document.getElementById('teacherStudentSelect');
         select.innerHTML = teacherStudents.length ? teacherStudents.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.student_id)}</option>`).join('') : '<option value="">暂无学生</option>';
         renderTeacherQuestions(); renderTeacherTasks();
@@ -1221,7 +1248,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     function renderTeacherTasks(){
       const el=document.getElementById('teacherTaskList');
       if(!teacherTasks.length){el.innerHTML='<div class="card" style="padding:22px;color:var(--muted);font-size:13px">还没有布置任务。</div>';return;}
-      el.innerHTML=teacherTasks.map(t=>{const st=teacherStudents.find(x=>x.id===t.student_id);return `<div class="card" style="padding:18px"><b>${esc(t.title)}</b><div style="color:var(--muted);font-size:12px;margin-top:6px">学生：${esc(st?st.name:t.student_id)} · 科目：${esc(t.subject)} · 状态：${esc(t.status)}</div><p style="font-size:13px;line-height:1.6">${esc(t.instruction||'')}</p></div>`}).join('');
+      el.innerHTML=teacherTasks.map(t=>{const st=teacherStudents.find(x=>x.id===t.student_id);const subs=teacherSubmissions.filter(x=>String(x.task_id)===String(t.id));return `<div class="card" style="padding:18px"><b>${esc(t.title)}</b><div style="color:var(--muted);font-size:12px;margin-top:6px">学生：${esc(st?st.name:t.student_id)} · 科目：${esc(t.subject)} · 状态：${esc(t.status)}</div><p style="font-size:13px;line-height:1.6">${esc(t.instruction||'')}</p><div style="font-size:13px"><b>提交与 AI 批改</b>${subs.length?subs.map(x=>`<details style="margin-top:8px"><summary style="cursor:pointer">${esc(x.status)} · ${x.score==null?'未评分':esc(x.score)+' 分'} · ${esc(x.submitted_at||'')}</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(x.ai_result||{},null,2))}</pre></details>`).join(''):'<div style="color:var(--muted);margin-top:6px">暂无提交</div>'}</div></div>`}).join('');
     }
 
     async function loadAdminTeachers(){
