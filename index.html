@@ -241,7 +241,7 @@
 
 <section id="chem" class="view"><div class="page-head"><div><h1>化学每日练习</h1><p>每天一点，专攻常考易错点、实验操作和重难点。</p></div></div><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="chemChapter"><option>全随机</option><option>必修一 第1章 物质及其变化</option><option>必修一 第2章 海水中的重要元素——钠和氯</option><option>必修一 第3章 铁 金属材料</option><option>必修一 第4章 物质结构 元素周期律</option><option>必修二 第5章 化工生产中的重要非金属元素</option><option>必修二 第6章 化学反应与能量</option><option>必修二 第7章 有机化合物</option><option>必修二 第8章 化学与可持续发展</option><option>选必1 第1章 化学反应的热效应</option><option>选必1 第2章 化学反应速率与化学平衡</option><option>选必1 第3章 水溶液中的离子反应与平衡</option><option>选必1 第4章 化学反应与电能</option><option>选必2 第1章 原子结构与性质</option><option>选必2 第2章 分子结构与性质</option><option>选必2 第3章 晶体结构与性质</option><option>选必3 第1章 有机化合物的结构特点与研究方法</option><option>选必3 第2章 烃</option><option>选必3 第3章 烃的衍生物</option><option>选必3 第4章 生物大分子</option><option>选必3 第5章 合成高分子</option><option>实验操作专项</option></select></label><label class="form-label" style="width:110px">题目数量<input id="chemCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startPractice('化学')">开始练习 / 换一组</button></div><div class="notice" id="chemProgressNote">进入页面后会自动准备今天的题目。</div><div id="chemQuestions"></div></section>
 
-        <section id="banks" class="view"><div class="page-head"><div><h1>公共题库</h1><p>公共资料可共同维护，个人导入资料仍然只属于自己的学习空间。</p></div><button class="primary" onclick="openModal('bankModal')">＋ 收录资料</button></div><div class="filter-row" style="margin-bottom:18px"><button class="filter active">全部</button><button class="filter">语文作文</button><button class="filter">数学试卷</button><button class="filter">英语表达</button><button class="filter">物理</button><button class="filter">化学</button><button class="filter">生物</button></div><div class="card table-card"><table><thead><tr><th>资料名称</th><th>科目</th><th>类型</th><th>来源</th><th>操作</th></tr></thead><tbody id="bankBody"><tr><td><b>高中议论文题库 · 持续更新</b><br><span style="color:var(--muted);font-size:12px">高考、模拟考、月考、诊断性考试</span></td><td>语文</td><td>作文题库</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>高中化学常考易错点</b><br><span style="color:var(--muted);font-size:12px">选择题常识与实验操作专项</span></td><td>化学</td><td>专项训练</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>四川高中近年理科试卷</b><br><span style="color:var(--muted);font-size:12px">可按年级、地区、考试类型筛选</span></td><td>数学 / 物理 / 生物</td><td>试卷库</td><td>公共</td><td><button class="ghost" onclick="toast('筛选功能已打开')">查看</button></td></tr></tbody></table></div></section>
+        <section id="banks" class="view"><div class="page-head"><div><h1>公共题库</h1><p>公共资料可共同维护，个人导入资料仍然只属于自己的学习空间。</p></div></div><div class="filter-row" style="margin-bottom:14px"><button class="filter active" id="bankTabData" onclick="switchBankTab('data')">公共资料</button><button class="filter" id="bankTabPapers" onclick="switchBankTab('papers')">试卷库</button></div><div id="bankDataPanel"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="primary" onclick="openModal('bankModal')">＋ 收录资料</button></div><div class="filter-row" style="margin-bottom:18px"><button class="filter active">全部</button><button class="filter">语文作文</button><button class="filter">数学试卷</button><button class="filter">英语表达</button><button class="filter">物理</button><button class="filter">化学</button><button class="filter">生物</button></div><div class="card table-card"><table><thead><tr><th>资料名称</th><th>科目</th><th>类型</th><th>来源</th><th>操作</th></tr></thead><tbody id="bankBody"><tr><td><b>高中议论文题库 · 持续更新</b><br><span style="color:var(--muted);font-size:12px">高考、模拟考、月考、诊断性考试</span></td><td>语文</td><td>作文题库</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>高中化学常考易错点</b><br><span style="color:var(--muted);font-size:12px">选择题常识与实验操作专项</span></td><td>化学</td><td>专项训练</td><td>公共</td><td><button class="ghost" onclick="toast('已加入你的学习计划')">加入计划</button></td></tr><tr><td><b>四川高中近年理科试卷</b><br><span style="color:var(--muted);font-size:12px">可按年级、地区、考试类型筛选</span></td><td>数学 / 物理 / 生物</td><td>试卷库</td><td>公共</td><td><button class="ghost" onclick="toast('筛选功能已打开')">查看</button></td></tr></tbody></table></div></div><div id="bankPapersPanel" style="display:none"><div class="card" style="padding:14px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="form-label">科目<select id="paperSubject"><option>全部</option><option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">类型<select id="paperType"><option>全部</option><option>高考真题</option><option>模拟</option><option>期末</option><option>期中</option><option>月考</option><option>诊断</option><option>专项</option></select></label><label class="form-label">年级<select id="paperGrade"><option>全部</option><option>高一</option><option>高二</option><option>高三</option></select></label><label class="form-label">年份<select id="paperYear"><option>全部</option></select></label><button class="primary" onclick="openModal('paperModal')">＋ 收录试卷</button></div><div id="paperList" class="grid" style="gap:12px"></div></div></section>
 
         <section id="errors" class="view"><div class="page-head"><div><h1>我的错题库</h1><p>只保存当前账号的错题、答案、解析和复习记录。</p></div><button class="primary" onclick="openModal('importModal')">＋ 导入错题</button></div><div class="filter-row" id="errorFilterRow" style="margin-bottom:18px"></div><div class="grid error-grid" id="errorGrid"><div class="card error-card"><h3>化学 · 实验操作判断</h3><p>错误记录：容量瓶不能用于溶解固体，也不能用作反应容器。需要区分定容、配制和转移操作。</p><div class="error-meta"><span class="pill">实验基础</span><span class="pill">错误 2 次</span><span class="pill">待复习</span></div></div><div class="card error-card"><h3>化学 · 氧化还原反应</h3><p>AI解析将在导入题目和答案后生成。可继续加入变式题，测试是否真正掌握。</p><div class="error-meta"><span class="pill">反应原理</span><span class="pill">错误 1 次</span><span class="pill">安排变式</span></div></div><div class="card error-card"><h3>数学 · 函数综合</h3><p>本题来自个人导入作业。完成后可补充你的解题过程，让后续复习针对具体失分原因。</p><div class="error-meta"><span class="pill">函数</span><span class="pill">未复习</span><span class="pill">个人资料</span></div></div></div></section>
 
@@ -260,6 +260,7 @@
   <div id="bioSettingModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>生物每日题量</h3><button class="icon-btn" onclick="closeModal('bioSettingModal')">×</button></div><label class="form-label">每天几道题（1~15）<input id="bioDailyCountInput" type="number" min="1" max="15" value="5" /></label><div class="modal-actions"><button class="ghost" onclick="closeModal('bioSettingModal')">取消</button><button class="primary" onclick="savePracticeCount('生物')">保存</button></div></div></div>
   <div id="expressionModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>积累英语表达</h3><button class="icon-btn" onclick="closeModal('expressionModal')">×</button></div><label class="form-label">类型<select id="expressionKind"><option>好词</option><option>短语</option><option>句子</option></select></label><label class="form-label" style="display:block;margin-top:12px">英文内容<textarea id="expressionEnglish" rows="3" placeholder="例如：play a vital role in"></textarea></label><label class="form-label" style="display:block;margin-top:12px">中文含义<input id="expressionChinese" placeholder="例如：发挥重要作用" /></label><label class="form-label" style="display:block;margin-top:12px">使用笔记<textarea id="expressionNote" rows="3" placeholder="适合什么作文主题、怎样使用"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('expressionModal')">取消</button><button class="primary" onclick="submitExpression()">保存积累</button></div></div></div>
   <div id="taskModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>添加今日任务</h3><button class="icon-btn" onclick="closeModal('taskModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="newTaskSubject"><option>化学</option><option>生物</option><option>英语</option><option>数学</option><option>物理</option><option>语文</option></select></label><label class="form-label">预计用时<input id="newTaskTime" placeholder="例如 25 分钟" value="20 分钟" /></label></div><label class="form-label">任务名称<input id="newTaskName" placeholder="例如：完成化学实验操作专项" /></label><div class="modal-actions"><button class="ghost" onclick="closeModal('taskModal')">取消</button><button class="primary" onclick="addTask()">加入今日任务</button></div></div></div>
+  <div id="paperModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>收录试卷</h3><button class="icon-btn" onclick="closeModal('paperModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="paperSubjectIn"><option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">年份<input id="paperYearIn" type="number" placeholder="2026" /></label></div><div class="form-row"><label class="form-label">类型<select id="paperTypeIn"><option>高考真题</option><option>模拟</option><option>期末</option><option>期中</option><option>月考</option><option>诊断</option><option>专项</option></select></label><label class="form-label">年级<select id="paperGradeIn"><option>高一</option><option>高二</option><option>高三</option><option>全部</option></select></label></div><label class="form-label">地区<input id="paperRegion" placeholder="例如：成都" /></label><label class="form-label" style="display:block;margin-top:12px">试卷名称<input id="paperTitle" placeholder="例如：2026 成都一诊 化学" /></label><label class="form-label" style="display:block;margin-top:12px">说明<textarea id="paperDesc" rows="3" placeholder="考试范围、题型、来源等"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('paperModal')">取消</button><button class="primary" onclick="submitPaper()">收录到试卷库</button></div></div></div>
   <div id="bankModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>收录公共资料</h3><button class="icon-btn" onclick="closeModal('bankModal')">×</button></div><p style="color:var(--muted);font-size:13px;margin-top:0">公共资料会对所有账号可见。个人作业请使用“导入作业或试卷”。</p><div class="form-row"><label class="form-label">科目<select id="bankSubject"><option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">类型<select id="bankKind"><option>作文题库</option><option>试卷</option><option>专项训练</option><option>知识点</option><option>英语表达</option></select></label></div><label class="form-label">资料名称<input id="bankTitle" placeholder="例如：2026 成都一诊化学试卷" /></label><label class="form-label" style="display:block;margin-top:12px">资料说明<textarea id="bankDesc" rows="4" placeholder="考试地区、年份、适用年级、题目范围等"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('bankModal')">取消</button><button class="primary" onclick="submitBank()">提交收录</button></div></div></div>
   <div id="wordSettingModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>英语学习设置</h3><button class="icon-btn" onclick="closeModal('wordSettingModal')">×</button></div><label class="form-label">每日新词数<input id="dailyNewWordsInput" value="2" type="number" min="1" max="30" /></label><label class="form-label" style="display:block;margin-top:12px">目标记忆保持率<select><option>90%</option><option>85%</option><option>95%</option></select></label><div class="modal-actions"><button class="ghost" onclick="closeModal('wordSettingModal')">取消</button><button class="primary" onclick="saveWordSettings()">保存</button></div></div></div>
   <div id="quickModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>快速记录</h3><button class="icon-btn" onclick="closeModal('quickModal')">×</button></div><div class="tool-row"><button class="tool" onclick="closeModal('quickModal');openModal('essayModal')"><b>提交作文</b><span>进入 AI 批改流程</span></button><button class="tool" onclick="closeModal('quickModal');openModal('importModal')"><b>导入资料</b><span>保存个人作业或试卷</span></button><button class="tool" onclick="closeModal('quickModal');openModal('wordModal')"><b>导入单词</b><span>开始记忆曲线复习</span></button></div></div></div>
@@ -273,6 +274,7 @@
     let tasks = [], words = [], essays = [], errors = [], banks = [], expressions = [];
     let dailyNewWords = 2;
     let prompts = [], promptFilter = '全部';
+    let papers = [];
     let currentWordIndex = 0, reviewedToday = 0;
 
     const subjects = [
@@ -384,9 +386,10 @@
         sb('errors', {query:'select=*&order=created_at.desc'}),
         sb('public_banks', {query:'select=*&order=created_at.desc'}),
         sb('english_expressions', {query:'select=*&order=created_at.desc'}).catch(() => []),
-        sb('essay_prompts', {query:'select=*&order=created_at.desc'}).catch(() => [])
+        sb('essay_prompts', {query:'select=*&order=created_at.desc'}).catch(() => []),
+        sb('papers', {query:'select=*&order=created_at.desc'}).catch(() => [])
       ]);
-      tasks = results[0] || []; words = results[1] || []; essays = results[2] || []; errors = results[3] || []; banks = results[4] || []; expressions = results[5] || []; prompts = results[6] || [];
+      tasks = results[0] || []; words = results[1] || []; essays = results[2] || []; errors = results[3] || []; banks = results[4] || []; expressions = results[5] || []; prompts = results[6] || []; papers = results[7] || [];
       dailyNewWords = Number((profile.settings || {}).daily_new_words || 2);
       await prepareTodayNewWords();
     }
@@ -400,7 +403,7 @@
       document.getElementById('todayDate').textContent = formatDate();
       document.getElementById('chemCountText').textContent = pCount('化学');
       document.getElementById('bioCountText').textContent = pCount('生物');
-      renderSubjects(); renderTasks(); updateWordStats(); showCurrentWord(); renderStats(); renderBanks(); renderErrors(); renderExpressions(); renderPrompts(); renderEssayHistory();
+      renderSubjects(); renderTasks(); updateWordStats(); showCurrentWord(); renderStats(); renderBanks(); renderErrors(); renderExpressions(); renderPrompts(); renderEssayHistory(); renderPapers();
     }
 
     function switchView(id) {
@@ -861,6 +864,44 @@
         profile.settings=settings; await prepareTodayNewWords(); updateWordStats(); showCurrentWord(); closeModal('wordSettingModal'); toast('每日新词数已保存');
       }catch(e){toast('设置保存失败：'+e.message);}
     }
+
+    // ---------- 试卷库 ----------
+    function switchBankTab(tab){
+      document.getElementById('bankDataPanel').style.display = tab === 'data' ? 'block' : 'none';
+      document.getElementById('bankPapersPanel').style.display = tab === 'papers' ? 'block' : 'none';
+      document.getElementById('bankTabData').classList.toggle('active', tab === 'data');
+      document.getElementById('bankTabPapers').classList.toggle('active', tab === 'papers');
+      if(tab === 'papers') renderPapers();
+    }
+
+    function renderPapers(){
+      const subj = document.getElementById('paperSubject').value;
+      const type = document.getElementById('paperType').value;
+      const grade = document.getElementById('paperGrade').value;
+      const yearSel = document.getElementById('paperYear');
+      const curYear = yearSel.value;
+      const years = Array.from(new Set(papers.map(p => p.year).filter(Boolean))).sort((a,b)=>b-a);
+      yearSel.innerHTML = ['全部'].concat(years).map(y => `<option value="${y}">${y}</option>`).join('');
+      if(curYear === '全部' || years.map(String).includes(curYear)) yearSel.value = curYear;
+      const year = yearSel.value;
+      const list = papers.filter(p => (subj==='全部'||p.subject===subj) && (type==='全部'||p.exam_type===type) && (grade==='全部'||p.grade===grade) && (year==='全部'||String(p.year)===String(year)));
+      const box = document.getElementById('paperList');
+      if(!list.length){ box.innerHTML = '<div class="card" style="padding:24px;color:var(--muted);font-size:13px">还没有符合条件的试卷，点「收录试卷」加一条。</div>'; return; }
+      box.innerHTML = list.map(p => `<div class="card" style="padding:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(p.title)}</b><span class="pill">${esc(p.subject)} · ${esc(p.exam_type)}</span></div><div style="color:var(--muted);font-size:12px;margin-top:6px">${[p.grade, p.region, p.year].filter(Boolean).map(x=>esc(x)).join(' · ')}</div>${p.description ? `<p style="color:#6f635d;font-size:13px;margin:10px 0 0;line-height:1.7">${esc(p.description)}</p>` : ''}</div>`).join('');
+    }
+
+    async function submitPaper(){
+      const title = document.getElementById('paperTitle').value.trim();
+      if(!title){ toast('请填写试卷名称'); return; }
+      const body = {title, subject:document.getElementById('paperSubjectIn').value, exam_type:document.getElementById('paperTypeIn').value, grade:document.getElementById('paperGradeIn').value, region:document.getElementById('paperRegion').value.trim(), year:Number(document.getElementById('paperYearIn').value)||null, description:document.getElementById('paperDesc').value.trim()};
+      try {
+        const rows = await sb('papers', {method:'POST', body, prefer:'return=representation'});
+        papers.unshift(rows[0]); renderPapers(); closeModal('paperModal'); toast('试卷已收录');
+        document.getElementById('paperTitle').value=''; document.getElementById('paperDesc').value=''; document.getElementById('paperRegion').value='';
+      } catch(e){ toast('收录失败：' + e.message); }
+    }
+
+    ['paperSubject','paperType','paperGrade','paperYear'].forEach(id => { const el=document.getElementById(id); if(el) el.addEventListener('change', renderPapers); });
 
     // ---------- 公共题库 ----------
     function renderBanks() {
