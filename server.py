@@ -574,6 +574,30 @@ def practice_today():
     if not API_KEY:
         return jsonify({"error": "还没有配置 DeepSeek API Key"}), 500
 
+    # 数学/物理每日一题：优先从题库（真题/模拟题，带来源）里选，没有合适的再用 AI 生成
+    bank_clean = None
+    if mode == "quiz" and subject in ("数学", "物理"):
+        try:
+            qrows = supabase_rest(token, f"question_items?subject=eq.{urlparse.quote(subject)}&select=*", "GET") or []
+            pool = [r for r in qrows if (r.get("chapter") or "") == chapter]
+            if pool:
+                day = (datetime.now(timezone.utc) + timedelta(hours=8)).timetuple().tm_yday
+                pick = pool[day % len(pool)]
+                opts = pick.get("options") or []
+                ans = str(pick.get("answer") or "").strip().upper()[:1]
+                if len(opts) >= 4 and ans in "ABCD" and pick.get("stem"):
+                    bank_clean = [{
+                        "category": chapter,
+                        "question": pick.get("stem"),
+                        "options": opts[:4],
+                        "answer": ans,
+                        "explanation": pick.get("analysis") or "",
+                        "tags": pick.get("tags") if isinstance(pick.get("tags"), list) else [],
+                        "source": pick.get("source_name") or "题库",
+                    }]
+        except Exception:
+            bank_clean = None
+
     if mode == "recite":
         scope = "高中生物全部内容" if chapter == "全随机" else f"只围绕这个章节：{chapter}"
         prompt = f"""你是高中生物老师，请围绕{scope}出 {count} 道知识点检测题，用于背诵检查，题型混合：判断题和填空题各占一半左右。
@@ -630,55 +654,58 @@ def practice_today():
 - 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
 {{"category":"常识题|实验操作|重难点","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"],"source":"AI生成（仿高考真题风格）"}}
 """
-    try:
-        raw = chat([{"role": "user", "content": prompt}], temperature=0.4)
-    except Exception as exc:
-        return jsonify({"error": "AI生成失败：" + str(exc)}), 502
-
-    items = parse_model_json(raw)
-    if isinstance(items, dict):
-        items = items.get("questions") or items.get("items") or []
-    if not isinstance(items, list) or not items:
-        return jsonify({"error": "AI生成格式异常，请稍后重试"}), 502
-
     cleaned = []
-    for it in items:
-        if not isinstance(it, dict):
-            continue
-        if mode == "recite":
-            ans = str(it.get("answer") or "").strip()
-            typ = str(it.get("type") or "").strip()
-            if typ not in ("判断", "填空"):
-                typ = "判断" if ans in ("对", "错") else "填空"
-            if not it.get("statement") or not ans:
+    if bank_clean is not None:
+        cleaned = bank_clean
+    else:
+        try:
+            raw = chat([{"role": "user", "content": prompt}], temperature=0.4)
+        except Exception as exc:
+            return jsonify({"error": "AI生成失败：" + str(exc)}), 502
+
+        items = parse_model_json(raw)
+        if isinstance(items, dict):
+            items = items.get("questions") or items.get("items") or []
+        if not isinstance(items, list) or not items:
+            return jsonify({"error": "AI生成格式异常，请稍后重试"}), 502
+
+        for it in items:
+            if not isinstance(it, dict):
                 continue
-            if typ == "判断" and ans not in ("对", "错"):
+            if mode == "recite":
+                ans = str(it.get("answer") or "").strip()
+                typ = str(it.get("type") or "").strip()
+                if typ not in ("判断", "填空"):
+                    typ = "判断" if ans in ("对", "错") else "填空"
+                if not it.get("statement") or not ans:
+                    continue
+                if typ == "判断" and ans not in ("对", "错"):
+                    continue
+                cleaned.append({
+                    "type": typ,
+                    "topic": it.get("topic") or "知识点",
+                    "statement": it.get("statement"),
+                    "answer": ans,
+                    "explanation": it.get("explanation") or "",
+                    "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
+                    "source": it.get("source") or "AI生成（仿高考真题风格）",
+                })
+                continue
+            options = it.get("options") or []
+            answer = str(it.get("answer") or "").strip().upper()[:1]
+            if not it.get("question") or len(options) < 4 or answer not in "ABCD":
                 continue
             cleaned.append({
-                "type": typ,
-                "topic": it.get("topic") or "知识点",
-                "statement": it.get("statement"),
-                "answer": ans,
+                "category": it.get("category") or "重难点",
+                "question": it.get("question"),
+                "options": options[:4],
+                "answer": answer,
                 "explanation": it.get("explanation") or "",
                 "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
                 "source": it.get("source") or "AI生成（仿高考真题风格）",
             })
-            continue
-        options = it.get("options") or []
-        answer = str(it.get("answer") or "").strip().upper()[:1]
-        if not it.get("question") or len(options) < 4 or answer not in "ABCD":
-            continue
-        cleaned.append({
-            "category": it.get("category") or "重难点",
-            "question": it.get("question"),
-            "options": options[:4],
-            "answer": answer,
-            "explanation": it.get("explanation") or "",
-            "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
-            "source": it.get("source") or "AI生成（仿高考真题风格）",
-        })
     if not cleaned:
-        return jsonify({"error": "AI生成结果无法使用，请稍后重试"}), 502
+        return jsonify({"error": "生成结果无法使用，请稍后重试"}), 502
     cleaned = cleaned[:count]
 
     try:
