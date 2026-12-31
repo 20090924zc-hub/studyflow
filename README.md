@@ -73,3 +73,16 @@ API 密钥不要直接写进网页文件，应该放在后端环境变量中。
 - 前端发请求：`index.html` 里的 `submitEssay()`，请求 `/api/essay`
 
 换服务商时，只要它兼容 OpenAI 的 `/chat/completions` 接口，改 `.env` 里的 `DEEPSEEK_BASE_URL` 和 `DEEPSEEK_MODEL` 即可。
+
+## 作业批改闭环迁移
+
+`migration_assignments.sql` 是第二阶段数据库迁移。需要在 Supabase 的 SQL Editor 中运行一次。
+
+运行后，导入作业流程会变成：
+
+1. 上传题目图片并识别
+2. AI 独立完成题目
+3. 学生填写自己的答案
+4. AI 逐题比对、解析并保存错题
+
+个人作业记录和错题都通过当前登录用户的 JWT 写入，继续受到 RLS 隔离。
