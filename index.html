@@ -370,7 +370,7 @@
         sb('essays', {query:'select=*&order=created_at.desc'}),
         sb('errors', {query:'select=*&order=created_at.desc'}),
         sb('public_banks', {query:'select=*&order=created_at.desc'}),
-        sb('english_expressions', {query:'select=*&order=created_at.desc'})
+        sb('english_expressions', {query:'select=*&order=created_at.desc'}).catch(() => [])
       ]);
       tasks = results[0] || []; words = results[1] || []; essays = results[2] || []; errors = results[3] || []; banks = results[4] || []; expressions = results[5] || [];
       dailyNewWords = Number((profile.settings || {}).daily_new_words || 2);
@@ -442,19 +442,23 @@
     function localDay(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
     async function prepareTodayNewWords(){
+      if(words.length && !Object.prototype.hasOwnProperty.call(words[0], 'introduced_on')) return;
       const today = localDay();
       const introduced = words.filter(w => w.introduced_on === today).length;
       const candidates = words.filter(w => w.state === 'new' && !w.introduced_on).slice(0, Math.max(0, dailyNewWords - introduced));
       for(const w of candidates){
         const patch = {introduced_on:today, due:new Date().toISOString()};
-        await sb('words', {method:'PATCH', query:'id=eq.'+w.id, body:patch, prefer:'return=minimal'});
-        Object.assign(w, patch);
+        try {
+          await sb('words', {method:'PATCH', query:'id=eq.'+w.id, body:patch, prefer:'return=minimal'});
+          Object.assign(w, patch);
+        } catch(e) { return; }
       }
     }
 
     function dueWords() {
       const now = Date.now();
-      return words.filter(w => w.state !== 'mastered' && w.introduced_on && (!w.due || new Date(w.due).getTime() <= now));
+      const migrated = !words.length || Object.prototype.hasOwnProperty.call(words[0], 'introduced_on');
+      return words.filter(w => w.state !== 'mastered' && (!migrated || w.introduced_on) && (!w.due || new Date(w.due).getTime() <= now));
     }
 
     function updateWordStats() {
