@@ -678,6 +678,38 @@ def error_variant():
         return jsonify({"error": "生成变式题失败：" + str(exc)}), 502
 
 
+@app.post("/api/ask-ai")
+def ask_ai():
+    """学生围绕刚做完的题目向 AI 追问。"""
+    user, err = require_user()
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
+    question = (data.get("question") or "").strip()
+    context = (data.get("context") or "").strip()
+    history = data.get("history") or []
+    if not question:
+        return jsonify({"error": "请输入想问的问题"}), 400
+    if not API_KEY:
+        return jsonify({"error": "还没有配置 AI API Key"}), 500
+
+    msgs = [{"role": "system", "content": "你是高中老师的 AI 答疑助手。结合给出的题目、正确答案和解析，用简洁清晰的中文回答学生的追问；必要时给出关键步骤，不要编造题目里没有的条件。"}]
+    if context:
+        msgs.append({"role": "user", "content": "题目背景：\n" + context[:4000]})
+    for h in history[-6:]:
+        role = "user" if (h or {}).get("role") == "user" else "assistant"
+        content = str((h or {}).get("content") or "")[:2000]
+        if content:
+            msgs.append({"role": role, "content": content})
+    msgs.append({"role": "user", "content": question[:2000]})
+
+    try:
+        answer = chat(msgs, temperature=0.4)
+    except Exception as exc:
+        return jsonify({"error": "AI 回答失败：" + str(exc)}), 502
+    return jsonify({"answer": answer})
+
+
 @app.get("/")
 def index():
     return send_from_directory(BASE, "index.html")
