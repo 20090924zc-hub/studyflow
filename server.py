@@ -922,6 +922,56 @@ def vocab_parse_image():
     return jsonify({"words": cleaned})
 
 
+@app.post("/api/english/daily")
+def english_daily():
+    """英语作文表达每日自动推送：每天首次进入时生成 1~2 条并写入当前账号。"""
+    user, err = require_user()
+    if err: return err
+    token = bearer_token()
+    today = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d")
+    try:
+        rows = supabase_rest(token, f"english_expressions?push_date=eq.{today}&select=*", "GET")
+        if rows:
+            return jsonify({"items": rows, "pushed": False})
+    except Exception as exc:
+        return jsonify({"error": "读取失败：" + str(exc)}), 502
+    if not API_KEY:
+        return jsonify({"error": "还没有配置 DeepSeek API Key"}), 500
+
+    prompt = """你是高中英语老师，请给出今天的高考英语作文加分表达 2 条：
+- 1 条好词或短语（如 play a vital role in）
+- 1 条高分句型或句子（适用于议论文写作）
+要立足近年来高考英语书面表达的高频考查，给出中文释义和使用提示（适合什么话题、怎么用）。
+只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
+{"kind":"好词|短语|句子","english":"英文内容","chinese":"中文含义","note":"使用提示"}
+"""
+    try:
+        raw = chat([{"role": "user", "content": prompt}], temperature=0.6)
+    except Exception as exc:
+        return jsonify({"error": "生成失败：" + str(exc)}), 502
+    items = parse_model_json(raw)
+    if not isinstance(items, list) or not items:
+        return jsonify({"error": "生成结果不可用，请稍后重试"}), 502
+
+    saved = []
+    for it in items[:2]:
+        if not isinstance(it, dict) or not it.get("english"): continue
+        body = {
+            "kind": it.get("kind") or "好词",
+            "english": it.get("english"),
+            "chinese": it.get("chinese") or "",
+            "note": it.get("note") or "",
+            "source": "每日推送",
+            "push_date": today,
+        }
+        try:
+            made = supabase_rest(token, "english_expressions", "POST", body, "return=representation")
+            if made: saved.append(made[0])
+        except Exception:
+            continue
+    return jsonify({"items": saved, "pushed": True})
+
+
 @app.get("/")
 def index():
     return send_from_directory(BASE, "index.html")
