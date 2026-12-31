@@ -239,7 +239,7 @@
           <div class="tool-row"><button class="tool" onclick="openModal('essayModal')"><span>✎</span><b>提交议论文</b><span>AI批改后进入历史记录</span></button><button class="tool" onclick="openModal('importModal')"><span>⇧</span><b>导入作业或试卷</b><span>数学、物理、化学、生物</span></button><button class="tool" onclick="switchView('vocab')"><span>Aa</span><b>开始背单词</b><span>新词与到期复习</span></button><button class="tool" onclick="switchView('errors')"><span>△</span><b>复习我的错题</b><span>查看解析与变式任务</span></button></div>
         </section>
 
-        <section id="teacher" class="view"><div class="page-head"><div><h1>教师工作台</h1><p id="teacherIdentity">教师端</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="openModal('teacherFileModal')">上传文件解析</button><button class="primary" onclick="openModal('questionModal')">＋ 新增题目</button><button class="ghost" onclick="logout()">退出教师账号</button></div></div><div class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">给学生布置任务</h3><div class="form-row"><label class="form-label">学生<select id="teacherStudentSelect"></select></label><label class="form-label">任务名称<input id="teacherTaskTitle" placeholder="例如：高三化学一诊错题训练" /></label></div><label class="form-label">说明<textarea id="teacherTaskInstruction" rows="3" placeholder="完成要求、截止时间等"></textarea></label><div id="teacherQuestionList" style="margin-top:12px"></div><div class="modal-actions"><button class="primary" onclick="assignTeacherTask()">布置任务</button></div></div><div class="section-title"><h3>已布置任务</h3></div><div id="teacherTaskList" class="grid" style="gap:12px"></div></section>
+        <section id="teacher" class="view"><div class="page-head"><div><h1>教师工作台</h1><p id="teacherIdentity">教师端</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="openModal('teacherFileModal')">上传文件解析</button><button class="primary" onclick="openTeacherAddQuestion()">＋ 新增题目</button><button class="ghost" onclick="logout()">退出教师账号</button></div></div><div class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">给学生布置任务</h3><div class="form-row"><label class="form-label">学生<select id="teacherStudentSelect"></select></label><label class="form-label">任务名称<input id="teacherTaskTitle" placeholder="例如：高三化学一诊错题训练" /></label></div><label class="form-label">说明<textarea id="teacherTaskInstruction" rows="3" placeholder="完成要求、截止时间等"></textarea></label><div id="teacherQuestionList" style="margin-top:12px"></div><div class="modal-actions"><button class="primary" onclick="assignTeacherTask()">布置任务</button></div></div><div class="section-title"><h3>已布置任务</h3></div><div id="teacherTaskList" class="grid" style="gap:12px"></div></section>
 
         <section id="teacherPapers" class="view"><div class="page-head"><div><h1>试卷库</h1><p>按任教学科显示，可在每套试卷下上传图片拆题、逐题布置。</p></div></div><div class="section-title"><h3 id="teacherSubjectPaperTitle">本学科试卷库</h3></div><div id="teacherPaperList" class="grid" style="gap:12px"></div></section>
 
@@ -274,6 +274,8 @@
   <div id="studentTaskModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3 id="studentTaskTitle">教师任务</h3><button class="icon-btn" onclick="closeModal('studentTaskModal')">×</button></div><div id="studentTaskQuestions" style="max-height:300px;overflow:auto"></div><textarea id="studentTaskAnswer" rows="7" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px" placeholder="按题号写出你的答案"></textarea><div id="studentTaskResult" style="margin-top:12px;white-space:pre-wrap;line-height:1.7"></div><div class="modal-actions"><button class="primary" onclick="submitAssignedTask()">提交并 AI 批改</button></div></div></div>
   <div id="paperParseIntroModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>试卷拆题说明</h3><button class="icon-btn" onclick="closeModal('paperParseIntroModal')">×</button></div><div style="font-size:13px;line-height:1.85;color:#5b504b"><p style="margin-top:0">上传试卷图片后，AI 会把这张试卷拆成一道道独立题目，存进本学科题库。</p><ol style="padding-left:18px;margin:8px 0"><li>点下面的按钮，选择一张试卷图片（含原题即可，有答案也可以）</li><li>AI 识别并拆题，结果会列出来给你确认</li><li>确认后保存，题目会自动挂到这套试卷下</li><li>回到试卷卡片，每道题旁都有「布置」按钮，可直接选学生发布</li></ol><p style="color:var(--muted);font-size:12px;margin-bottom:0">建议一次拍一页、图片清晰；AI 拆出的题目建议老师过目后再布置。</p></div><div class="modal-actions"><button class="ghost" onclick="closeModal('paperParseIntroModal')">取消</button><button class="primary" onclick="confirmPaperParse()">知道了，去上传</button></div></div></div>
   <div id="teacherFileModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>教师上传文件解析</h3><button class="icon-btn" onclick="closeModal('teacherFileModal')">×</button></div><label class="form-label">科目<select id="teacherFileSubject"><option>数学</option><option>物理</option><option>化学</option><option>生物</option><option>语文</option><option>英语</option></select></label><div class="drop-zone" onclick="document.getElementById('teacherFileInput').click()"><b>选择题目图片</b><span>支持 PNG / JPG，图片中可包含原题和答案</span><input id="teacherFileInput" type="file" accept="image/*" onchange="teacherFilePicked(this)" /></div><div id="teacherFileName" style="color:var(--muted);font-size:12px;margin-top:8px"></div><img id="teacherFilePreview" style="display:none;max-width:100%;max-height:180px;margin-top:10px;border-radius:12px"/><button class="primary" style="margin-top:12px" onclick="parseTeacherFile()">AI解析并拆题</button><div id="teacherParsedList" style="margin-top:12px;max-height:240px;overflow:auto"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('teacherFileModal')">关闭</button><button class="primary" onclick="saveParsedQuestions()">保存到题库</button></div></div></div>
+  <div id="essayQuestionModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>导入作文题</h3><button class="icon-btn" onclick="closeModal('essayQuestionModal')">×</button></div><div class="form-row"><label class="form-label">考试类型<select id="eqExam"><option>高考</option><option>模拟考</option><option>期末</option><option>半期</option><option>月考</option><option>诊断性</option></select></label><label class="form-label">年份<input id="eqYear" type="number" placeholder="2026" /></label></div><label class="form-label">地区 / 卷别<input id="eqRegion" placeholder="例如：成都二诊" /></label><label class="form-label" style="display:block;margin-top:12px">作文题目<input id="eqTitle" placeholder="例如：技术发展掌控时间" /></label><label class="form-label" style="display:block;margin-top:12px">作文材料 / 要求<textarea id="eqPrompt" rows="6" placeholder="粘贴作文材料与写作要求"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('essayQuestionModal')">取消</button><button class="primary" onclick="saveEssayQuestion()">保存并选择学生</button></div></div></div>
+  <div id="studentPickModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>选择学生布置</h3><button class="icon-btn" onclick="closeModal('studentPickModal')">×</button></div><p id="studentPickTitle" style="font-size:13px;color:var(--muted);margin-top:0"></p><div id="studentPickList" style="display:flex;flex-wrap:wrap;gap:8px"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('studentPickModal')">完成</button></div></div></div>
   <div id="questionModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>新增题目</h3><button class="icon-btn" onclick="closeModal('questionModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="questionSubject"><option>数学</option><option>物理</option><option>化学</option><option>生物</option><option>语文</option><option>英语</option></select></label><label class="form-label">来源类型<select id="questionSourceType"><option>AI生成</option><option>高考真题</option><option>地区模拟题</option><option>教辅</option><option>教师上传</option></select></label></div><label class="form-label">题干<textarea id="questionStem" rows="5"></textarea></label><label class="form-label" style="display:block;margin-top:12px">选项（每行一个）<textarea id="questionOptions" rows="4" placeholder="A. ...
 B. ...
 C. ...
@@ -1311,6 +1313,46 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
       } catch(e){ toast('教师数据读取失败：'+e.message); }
     }
 
+    function openTeacherAddQuestion(){
+      if(currentTeacherSubject === '语文'){ openModal('essayQuestionModal'); }
+      else { openModal('questionModal'); }
+    }
+
+    let pickQuestion = null;
+    function openStudentPicker(question, title){
+      pickQuestion = question;
+      const box = document.getElementById('studentPickList');
+      box.innerHTML = teacherStudents.length ? teacherStudents.map(s => `<button class="ghost" onclick="assignToStudent('${s.id}')">${esc(s.name)} · ${esc(s.student_id)}</button>`).join('') : '<div style="color:var(--muted);font-size:13px">还没有学生名单</div>';
+      document.getElementById('studentPickTitle').textContent = '把「' + title + '」布置给：';
+      openModal('studentPickModal');
+    }
+
+    async function assignToStudent(studentId){
+      if(!pickQuestion) return;
+      try {
+        const rows = await sb('teacher_tasks', {method:'POST', body:{teacher_id:session.user.id, student_id:studentId, subject:currentTeacherSubject, title:pickQuestion.title || '作业', instruction:''}, prefer:'return=representation'});
+        await sb('task_questions', {method:'POST', body:{task_id:rows[0].id, question_id:pickQuestion.id, question_order:1}, prefer:'return=minimal'});
+        teacherTasks.unshift(rows[0]); renderTeacherTasks(); toast('已布置给该学生');
+      } catch(e){ toast('布置失败：' + e.message); }
+    }
+
+    async function saveEssayQuestion(){
+      const title = document.getElementById('eqTitle').value.trim();
+      const prompt = document.getElementById('eqPrompt').value.trim();
+      if(!title || !prompt){ toast('请填写作文题目和材料'); return; }
+      const exam = document.getElementById('eqExam').value;
+      const region = document.getElementById('eqRegion').value.trim();
+      const year = Number(document.getElementById('eqYear').value) || null;
+      try {
+        await sb('essay_prompts', {method:'POST', body:{title, exam_type:exam, region, year, prompt, source:'教师导入'}, prefer:'return=representation'});
+        const q = await sb('question_items', {method:'POST', body:{subject:'语文', question_type:'作文', stem: prompt, options:[], answer:'', analysis:'', chapter:'', source_type:'作文题', source_name: exam + (region ? ' ' + region : '') + (year ? ' ' + year : '')}, prefer:'return=representation'});
+        teacherQuestions.unshift(q[0]); renderTeacherQuestions(); renderTeacherPaperList();
+        closeModal('essayQuestionModal');
+        openStudentPicker(q[0], title);
+        toast('作文题已保存');
+      } catch(e){ toast('保存失败：' + e.message); }
+    }
+
     function renderTeacherQuestions(){
       const el=document.getElementById('teacherQuestionList');
       const list=teacherQuestions.filter(q=>q.subject===currentTeacherSubject);
@@ -1366,7 +1408,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
       if(!stem){toast('请填写题干');return;}
       const options=document.getElementById('questionOptions').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
       const body={subject:currentTeacherSubject,stem,options,answer:document.getElementById('questionAnswer').value.trim(),analysis:document.getElementById('questionAnalysis').value.trim(),source_type:document.getElementById('questionSourceType').value,source_name:document.getElementById('questionSourceType').value};
-      try{const rows=await sb('question_items',{method:'POST',body,prefer:'return=representation'});teacherQuestions.unshift(rows[0]);renderTeacherQuestions();renderTeacherPaperList();closeModal('questionModal');toast('题目已保存到'+currentTeacherSubject+'题库');}catch(e){toast('保存失败：'+e.message);}
+      try{const rows=await sb('question_items',{method:'POST',body,prefer:'return=representation'});teacherQuestions.unshift(rows[0]);renderTeacherQuestions();renderTeacherPaperList();closeModal('questionModal');openStudentPicker(rows[0], (rows[0].stem||'这道题').slice(0,20));toast('题目已保存到'+currentTeacherSubject+'题库');}catch(e){toast('保存失败：'+e.message);}
     }
 
     async function assignTeacherTask(){
