@@ -513,6 +513,43 @@ def practice_today():
     except Exception as exc:
         return jsonify({"error": "保存失败：" + str(exc)}), 502
 
+@app.post("/api/error/variant")
+def error_variant():
+    """针对一道错题生成同知识点的变式题。"""
+    user, err = require_user()
+    if err:
+        return err
+    token = bearer_token()
+    data = request.get_json(silent=True) or {}
+    error_id = data.get("error_id")
+    if not error_id:
+        return jsonify({"error": "缺少错题编号"}), 400
+    if not API_KEY:
+        return jsonify({"error": "还没有配置 DeepSeek API Key"}), 500
+    try:
+        rows = supabase_rest(token, f"errors?id=eq.{error_id}&select=*", "GET")
+        if not rows:
+            return jsonify({"error": "找不到这道错题"}), 404
+        e = rows[0]
+        prompt = f"""你是高中{e.get('subject','')}老师，请针对下面这道错题出一道同知识点、同难度的变式题。
+要求：
+- 只出 1 道题，选择题（4 个选项）或填空题都可以。
+- 考察的知识点要和原错题一致，但题目情境或数据要变。
+- 只输出 JSON 对象，不要 Markdown，不要解释文字。结构：
+{{"question":"变式题题干","answer":"答案","explanation":"解析"}}
+原错题：{e.get('title','')}
+题目/错误内容：{e.get('content','')}
+解析：{e.get('analysis','')}
+"""
+        raw = chat([{"role": "user", "content": prompt}], temperature=0.4)
+        parsed = parse_model_json(raw)
+        if not isinstance(parsed, dict) or not parsed.get("question"):
+            return jsonify({"error": "AI返回格式异常，请重试"}), 502
+        return jsonify({"variant": parsed})
+    except Exception as exc:
+        return jsonify({"error": "生成变式题失败：" + str(exc)}), 502
+
+
 @app.get("/")
 def index():
     return send_from_directory(BASE, "index.html")
