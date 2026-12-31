@@ -1,0 +1,12 @@
+{
+  "name": "studyflow-tests",
+  "version": "2026.12.31-2",
+  "private": true,
+  "scripts": {
+    "test": "node --check app.js && node tests/database.test.cjs && node tests/browser.test.cjs && node tests/login.test.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "playwright": "1.51.1"
+  }
+}

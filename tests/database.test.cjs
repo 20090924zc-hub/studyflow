@@ -1,0 +1,47 @@
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const {PGlite}=require(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+(async()=>{
+ const db=new PGlite();const root=path.resolve(__dirname,'..');
+ await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;grant usage on schema auth to authenticated,service_role;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.role() returns text language sql stable as $$select nullif(current_setting('request.jwt.claim.role',true),'')$$;grant execute on all functions in schema auth to authenticated,service_role;`);
+ const files=['schema.sql','migration_assignments.sql','migration_english.sql','migration_chem_practice.sql','migration_chinese.sql','migration_papers.sql','migration_teacher_system.sql','migration_teacher_subject_lock.sql','migration_20261231_reliability.sql'];
+ for(const f of files){try{await db.exec(fs.readFileSync(path.join(root,f),'utf8'));console.log('MIGRATION PASS',f);}catch(e){console.error('MIGRATION FAILED',f,e.message,e.position);throw e;}}
+ await db.exec(fs.readFileSync(path.join(root,files.at(-1)),'utf8'));console.log('MIGRATION RERUN PASS');
+ const student='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',teacher='33333333-3333-4333-8333-333333333333';
+ await db.exec(`insert into auth.users(id,email) values('${student}','student@test.local'),('${other}','other@test.local'),('${teacher}','teacher@test.local');insert into public.teacher_profiles(id,name,subject) values('${teacher}','Test Teacher','化学');select public.approve_teacher('${teacher}');insert into public.student_profiles(id,student_id,name) values('${student}','test1','Student'),('${other}','test2','Other');`);
+ const use=async(id,role='authenticated')=>{await db.exec(`reset role;set role ${role};select set_config('request.jwt.claim.sub','${id}',false);select set_config('request.jwt.claim.role','${role}',false);`);};
+ const denied=async(name,sql)=>{let failed=false;try{await db.exec(sql);}catch(e){failed=true;}assert(failed,name);console.log('DENIED PASS',name);};
+ await use(student);await denied('student cannot update role',`update public.profiles set role='teacher' where id='${student}'`);await db.exec(`update public.profiles set username='Updated' where id='${student}'`);
+ await denied('student cannot write grade',`insert into public.task_submissions(task_id,student_id,score) values(1,'${student}',100)`);
+ await denied('student cannot read private question keys',`select * from public.question_keys`);
+ await denied('student cannot execute owner RPC',`select public.create_practice('${student}','化学','全随机','[]','44444444-4444-4444-8444-444444444444')`);
+ await db.exec(`insert into public.teacher_profiles(id,name,subject,status) values('${student}','Pending','生物','pending')`);
+ await denied('applicant cannot approve self',`update public.teacher_profiles set status='approved' where id='${student}'`);
+ await denied('applicant cannot modify student identity',`update public.student_profiles set student_id='forged' where id='${student}'`);
+ await db.exec(`reset role;select set_config('request.jwt.claim.role','service_role',false)`);
+ await db.exec(`insert into public.question_items(subject,stem,options,answer,analysis,source_name,difficulty) values('化学','Question1','["A","B","C","D"]','B','Explanation','Local test',3),('物理','Question2','["A","B","C","D"]','C','Explanation','Local test',3);`);
+ await use(student);const q=await db.query(`select id,stem from public.question_items`);assert.equal(q.rows.length,2);await denied('answer column hidden',`select answer from public.question_items`);
+ await use(teacher);const tq=await db.query(`select id,stem from public.question_items`);assert.equal(tq.rows.length,1);const task=(await db.query(`select public.assign_questions('${student}','Task','Instruction',array[1::bigint]) t`)).rows[0].t;assert(task.id);
+ await denied('teacher cannot assign other subject',`select public.assign_questions('${student}','Task','',array[2::bigint])`);
+ await use(student);const own=(await db.query(`select * from public.teacher_tasks`)).rows;assert.equal(own.length,1);await use(other);assert.equal((await db.query(`select * from public.teacher_tasks`)).rows.length,0);
+ await db.exec(`reset role;select set_config('request.jwt.claim.role','service_role',false)`);
+ const questions=[{question:'Atomic 1',options:['A','B','C','D'],answer:'B',explanation:'Exp',tags:['Test']},{question:'Atomic 2',options:['A','B','C','D'],answer:'C',explanation:'Exp',tags:['Test']}];
+ const r=(await db.query(`select public.create_practice($1,'化学','Chapter',$2,$3) r`,[student,JSON.stringify(questions),'44444444-4444-4444-8444-444444444444'])).rows[0].r;assert(!('answer' in r.questions[0]));
+ let a=(await db.query(`select public.save_practice_answer($1,$2,0,'A') r`,[student,r.id])).rows[0].r;assert.equal(a.feedback['0'].correct,false);assert.equal(a.questions[0].answer,'B');assert(!('answer' in a.questions[1]));
+ a=(await db.query(`select public.save_practice_answer($1,$2,1,'C') r`,[student,r.id])).rows[0].r;assert.equal(Object.keys(a.answers).length,2);assert(a.completed_at);
+ a=(await db.query(`select public.save_practice_answer($1,$2,0,'B') r`,[student,r.id])).rows[0].r;assert.equal(a.answers['0'],'A');
+ await denied('RPC denies incorrect owner',`select public.save_practice_answer('${other}',${r.id},0,'B')`);
+ const r2=(await db.query(`select public.create_practice($1,'化学','Chapter 2',$2,$3) r`,[student,JSON.stringify(questions),'55555555-5555-4555-8555-555555555555'])).rows[0].r;assert.notEqual(r.id,r2.id);assert.equal((await db.query('select count(*) n from public.practice_daily')).rows[0].n,2);
+ await db.exec(`insert into public.words(user_id,en,zh)values('${student}','test','测试')`);
+ let word={review_version:0};for(const rating of ['again','again','again','good'])word=(await db.query(`select public.review_word($1,1,$2,$3) r`,[student,rating,word.review_version])).rows[0].r;assert.equal(word.state,'learning');assert.equal(word.successes,1);assert.equal(word.lapses,3);
+ for(let i=0;i<3;i++)word=(await db.query(`select public.review_word($1,1,'good',$2) r`,[student,word.review_version])).rows[0].r;assert.equal(word.state,'mastered');assert(new Date(word.due)>new Date());
+ const errArgs=[student,'event1','same-question','化学','Wrong','Content','Analysis',['Test'],'Local'];
+ await db.query('select public.record_learning_error($1,$2,$3,$4,$5,$6,$7,$8,$9)',errArgs);await db.query('select public.record_learning_error($1,$2,$3,$4,$5,$6,$7,$8,$9)',errArgs);assert.equal((await db.query('select wrong_count from public.errors')).rows[0].wrong_count,1);errArgs[1]='event2';await db.query('select public.record_learning_error($1,$2,$3,$4,$5,$6,$7,$8,$9)',errArgs);assert.equal((await db.query('select wrong_count from public.errors')).rows[0].wrong_count,2);
+ await denied('grade RPC rejects unassigned student',`select public.save_task_grade('${other}',${task.id},'A','{"score":50}','66666666-6666-4666-8666-666666666666','test')`);
+ const sub=(await db.query(`select public.save_task_grade($1,$2,'A','{"score":50}',$3,'test') r`,[student,task.id,'66666666-6666-4666-8666-666666666666'])).rows[0].r;assert.equal(sub.score,50);assert.equal((await db.query('select status from public.teacher_tasks')).rows[0].status,'graded');
+
+ const restored=(await db.query(`select public.restore_backup_record($1,'tasks','999',$2) ok`,[student,JSON.stringify({title:'Restored task',subject:'化学',done:false,task_date:'2026-12-31'})])).rows[0].ok;assert(restored);
+ const duplicate=(await db.query(`select public.restore_backup_record($1,'tasks','999',$2) ok`,[student,JSON.stringify({title:'Restored task',subject:'化学'})])).rows[0].ok;assert.equal(duplicate,false);
+ const restoredTasks=(await db.query(`select * from public.tasks where title='Restored task'`)).rows;assert.equal(restoredTasks.length,1);assert.equal(restoredTasks[0].user_id,student);
+ console.log('ATOMIC BACKUP RESTORE PASS');
+ console.log('DATABASE FUNCTIONAL AND PERMISSION TESTS PASS');await db.close();
+})().catch(e=>{console.error(e.message,e.detail,e.where);process.exit(1)});
