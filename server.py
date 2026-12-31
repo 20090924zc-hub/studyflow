@@ -43,6 +43,9 @@ BASE_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
+ZHIPU_API_KEY = os.environ.get("ZHIPU_API_KEY", "")
+ZHIPU_BASE_URL = os.environ.get("ZHIPU_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
+ZHIPU_MODEL = os.environ.get("ZHIPU_MODEL", "glm-4v-flash")
 
 app = Flask(__name__, static_folder=None)
 
@@ -99,12 +102,44 @@ def require_user():
     return user, None
 
 
+# ---------- 图片识题（智谱视觉模型） ----------
+def zhipu_vision(image_data_url, subject=""):
+    prompt = (
+        "你是高中题目识别助手。请把图片中的所有题目完整转写为文字，"
+        "保留题号、选项、公式（用普通文本或 LaTeX 表示）、标点和换行。"
+        "不要解答，不要添加图片里没有的内容。科目提示：" + (subject or "未指定")
+    )
+    payload = json.dumps({
+        "model": ZHIPU_MODEL,
+        "messages": [{
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": image_data_url}},
+                {"type": "text", "text": prompt},
+            ],
+        }],
+    }).encode("utf-8")
+    req = urlreq.Request(
+        ZHIPU_BASE_URL.rstrip("/") + "/chat/completions",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + ZHIPU_API_KEY,
+        },
+        method="POST",
+    )
+    with urlreq.urlopen(req, timeout=120) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return data["choices"][0]["message"]["content"]
+
+
 @app.get("/api/health")
 def health():
     return jsonify({
         "ok": bool(API_KEY),
         "model": MODEL,
         "supabase": bool(SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY),
+        "zhipu": bool(ZHIPU_API_KEY),
     })
 
 
@@ -144,6 +179,31 @@ def essay():
         return jsonify({"error": "调用模型失败：" + str(exc)}), 502
 
     return jsonify({"result": result})
+
+
+@app.post("/api/ocr")
+def ocr():
+    user, err = require_user()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    image = (data.get("image") or "").strip()
+    subject = data.get("subject") or ""
+
+    if not image.startswith("data:image/"):
+        return jsonify({"error": "请先上传一张图片"}), 400
+    if len(image) > 12 * 1024 * 1024:
+        return jsonify({"error": "图片太大了，请裁剪或压缩后再试"}), 400
+    if not ZHIPU_API_KEY:
+        return jsonify({"error": "还没有配置 ZHIPU_API_KEY"}), 500
+
+    try:
+        text = zhipu_vision(image, subject)
+    except Exception as exc:
+        return jsonify({"error": "识别失败：" + str(exc)}), 502
+
+    return jsonify({"text": text})
 
 
 @app.get("/")
