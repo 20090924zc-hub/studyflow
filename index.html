@@ -264,6 +264,7 @@ B. ...
 C. ...
 D. ..."></textarea></label><label class="form-label" style="display:block;margin-top:12px">答案<input id="questionAnswer" /></label><label class="form-label" style="display:block;margin-top:12px">解析<textarea id="questionAnalysis" rows="4"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('questionModal')">取消</button><button class="primary" onclick="saveTeacherQuestion()">保存题目</button></div></div></div>
   <div id="adminModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>管理员入口</h3><button class="icon-btn" onclick="closeModal('adminModal')">×</button></div><label class="form-label">管理员访问密钥<input id="adminKeyInput" type="password" /></label><div class="modal-actions"><button class="primary" onclick="loadAdminTeachers()">查看教师申请</button></div><div id="adminTeacherList" style="margin-top:14px"></div></div></div>
+  <div id="askAiModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>AI 答疑</h3><button class="icon-btn" onclick="closeModal('askAiModal')">×</button></div><div id="askAiContextBox" style="background:#fff8f4;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;white-space:pre-wrap;max-height:140px;overflow:auto"></div><div id="askAiChat" style="margin-top:12px;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><input id="askAiInput" placeholder="例如：为什么这一步这样想？" onkeydown="if(event.key==='Enter')sendAskAi()" style="flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:12px;outline:none" /><button class="primary" onclick="sendAskAi()">发送</button></div></div></div>
   <div id="essayModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>提交议论文</h3><button class="icon-btn" onclick="closeModal('essayModal')">×</button></div><div class="form-row"><label class="form-label">考试类型<select id="essayExam"><option>高考</option><option>模拟考</option><option>期末考试</option><option>半期考试</option><option>月考</option><option>诊断性考试</option></select></label><label class="form-label">作文题目<input id="essayTitle" placeholder="输入或粘贴作文题目" /></label></div><label class="form-label">作文正文<textarea id="essayText" rows="9" placeholder="可以直接粘贴你的作文，提交后会由后端调用 AI 完成批改。"></textarea></label><div id="essayResult" style="display:none;margin-top:14px;max-height:220px;overflow:auto;background:#fff6f0;border:1px solid #f3dfd5;border-radius:14px;padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('essayModal')">取消</button><button class="primary" onclick="submitEssay()">提交批改</button></div></div></div>
   <div id="promptModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>收录作文题</h3><button class="icon-btn" onclick="closeModal('promptModal')">×</button></div><div class="form-row"><label class="form-label">考试类型<select id="promptExam"><option>高考</option><option>模拟考</option><option>期末</option><option>半期</option><option>月考</option><option>诊断性</option></select></label><label class="form-label">年份<input id="promptYear" type="number" placeholder="2026" /></label></div><label class="form-label">地区 / 卷别<input id="promptRegion" placeholder="例如：成都二诊" /></label><label class="form-label" style="display:block;margin-top:12px">题目主题<input id="promptTitle" placeholder="例如：技术发展掌控时间" /></label><label class="form-label" style="display:block;margin-top:12px">作文材料 / 要求<textarea id="promptText" rows="5" placeholder="粘贴作文材料与写作要求"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('promptModal')">取消</button><button class="primary" onclick="submitPrompt()">收录到题库</button></div></div></div>
   <div id="importModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>导入作业或试卷</h3><button class="icon-btn" onclick="closeModal('importModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="importSubject"><option>数学</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">资料类型<select id="assignmentKind"><option>家庭作业</option><option>试卷</option><option>错题</option><option>专项练习</option></select></label></div><label class="form-label">作业名称<input id="assignmentTitle" placeholder="例如：化学必修一第二章作业" /></label><div class="drop-zone" onclick="document.getElementById('fileInput').click()"><b>点击选择图片</b><span>支持 PNG / JPG，拍照或从相册选</span><input id="fileInput" type="file" accept="image/*" onchange="filePicked(this)" /></div><div id="fileName" style="color:var(--muted);font-size:12px;margin-top:10px"></div><img id="importPreview" style="display:none;max-width:100%;max-height:180px;border-radius:12px;margin-top:10px" /><textarea id="importText" rows="7" style="width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;margin-top:12px;resize:vertical" placeholder="先识别题目，识别出的文字会出现在这里，可以修改"></textarea><div id="assignmentSolution" style="display:none;margin-top:12px;background:#f1f7f4;border:1px solid #dbeee3;border-radius:14px;padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap;max-height:240px;overflow:auto"></div><textarea id="assignmentAnswers" rows="6" style="display:none;width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;margin-top:12px;resize:vertical" placeholder="看完 AI 参考解答后，在这里写你的答案。可以按题号填写，例如：1.B  2.见解析"></textarea><div id="assignmentGrade" style="display:none;margin-top:12px;background:#fff6f0;border:1px solid #f3dfd5;border-radius:14px;padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap;max-height:240px;overflow:auto"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('importModal')">关闭</button><button class="primary" onclick="submitImport()">识别题目</button><button id="solveBtn" class="primary" style="display:none" onclick="solveAssignment()">AI先做题</button><button id="gradeBtn" class="primary" style="display:none" onclick="gradeAssignment()">提交答案批改</button></div></div></div>
@@ -681,7 +682,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
           }
           return `<button style="${style}" ${isDone ? 'disabled' : ''} onclick="choosePracticeOption('${subject}',${i},'${letter}')">${esc(text)}</button>`;
         }).join('');
-        const result = isDone ? `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案 ' + q.answer}</b><br>${esc(q.explanation || '')}<br><span style="color:var(--muted);font-size:12px">来源：${esc(q.source || 'AI生成')}　${(q.tags || []).join(' · ')}</span></div>` : '';
+        const result = isDone ? `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案 ' + q.answer}</b><br>${esc(q.explanation || '')}<br><span style="color:var(--muted);font-size:12px">来源：${esc(q.source || 'AI生成')}　${(q.tags || []).join(' · ')}</span><br><button class="ghost" style="margin-top:8px" onclick="openAskAiPractice('${subject}',${i})">AI 答疑</button></div>` : '';
         return `<div class="card" style="padding:20px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span class="task-tag">${esc(q.category || '')}</span><span style="color:var(--muted);font-size:12px">第 ${i+1} 题</span></div><div style="font-weight:700;font-size:14px;line-height:1.7;margin-bottom:6px">${esc(q.question)}</div>${opts}${result}</div>`;
       }).join('');
     }
@@ -783,7 +784,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
             answerArea = `<div style="display:flex;gap:8px;margin-top:12px"><button class="know" style="flex:1;padding:10px;border-radius:12px;font-weight:700" onclick="chooseRecite(${i},'对')">对</button><button class="again" style="flex:1;padding:10px;border-radius:12px;font-weight:700" onclick="chooseRecite(${i},'错')">错</button></div>`;
           }
         } else {
-          answerArea = `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案：' + esc(it.answer)}</b><br>${esc(it.explanation || '')}<br><span style="color:var(--muted);font-size:12px">来源：${esc(it.source || 'AI生成')}　${(it.tags || []).join(' · ')}</span></div>`;
+          answerArea = `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案：' + esc(it.answer)}</b><br>${esc(it.explanation || '')}<br><span style="color:var(--muted);font-size:12px">来源：${esc(it.source || 'AI生成')}　${(it.tags || []).join(' · ')}</span><br><button class="ghost" style="margin-top:8px" onclick="openAskAiRecite(${i})">AI 答疑</button></div>`;
         }
         return `<div class="card" style="padding:20px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span class="task-tag">${esc(type)} · ${esc(it.topic || '知识点')}</span><span style="color:var(--muted);font-size:12px">第 ${i+1} 题</span></div><div style="font-weight:700;font-size:14px;line-height:1.7">${esc(it.statement || '')}</div>${answerArea}</div>`;
       }).join('');
@@ -1105,6 +1106,73 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     function teacherFilePicked(input){const f=input.files[0];if(!f)return;document.getElementById('teacherFileName').textContent='已选择：'+f.name;const r=new FileReader();r.onload=()=>{teacherImageData=r.result;const im=document.getElementById('teacherFilePreview');im.src=teacherImageData;im.style.display='block';};r.readAsDataURL(f);}
     async function parseTeacherFile(){if(!teacherImageData){toast('请先选择图片');return;}const box=document.getElementById('teacherParsedList');box.textContent='正在识别和拆题…';try{const res=await apiPost('/api/teacher/parse-image',{image:teacherImageData,subject:document.getElementById('teacherFileSubject').value});const d=await res.json();if(!res.ok)throw new Error(d.error||'解析失败');teacherParsedQuestions=d.questions||[];box.innerHTML=teacherParsedQuestions.map((q,i)=>`<label style="display:block;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px"><input type="checkbox" id="parsedQ${i}" checked> ${esc(q.stem||'')}</label>`).join('')||'没有识别到题目';toast('解析完成，请确认后保存');}catch(e){box.textContent=e.message;}}
     async function saveParsedQuestions(){const selected=teacherParsedQuestions.filter((q,i)=>{const el=document.getElementById('parsedQ'+i);return el&&el.checked;});if(!selected.length){toast('没有选中的题目');return;}try{for(const q of selected){await sb('question_items',{method:'POST',body:{subject:q.subject||document.getElementById('teacherFileSubject').value,stem:q.stem||'',options:q.options||[],answer:q.answer||'',analysis:q.analysis||'',source_type:q.source_type||'教师上传',source_name:q.source_name||'教师上传文件'},prefer:'return=minimal'});}closeModal('teacherFileModal');await loadTeacherData();toast('题目已保存到独立题库');}catch(e){toast('保存失败：'+e.message);}}
+
+    // ---------- AI 答疑 ----------
+    let askAiContext = '', askAiMessages = [], askAiBusy = false;
+
+    function buildAskContext(q, chosen){
+      let ctx = '';
+      if(q.question || q.statement) ctx += '题目：' + (q.question || q.statement) + '\n';
+      if(q.options && q.options.length) ctx += '选项：' + q.options.join(' ') + '\n';
+      if(q.answer) ctx += '正确答案：' + q.answer + '\n';
+      if(q.explanation) ctx += '解析：' + q.explanation + '\n';
+      if(chosen !== undefined && chosen !== null && chosen !== '') ctx += '我的作答：' + chosen;
+      return ctx.trim();
+    }
+
+    function openAskAiWithContext(ctx){
+      askAiContext = ctx;
+      askAiMessages = [];
+      document.getElementById('askAiContextBox').textContent = ctx;
+      renderAskAiChat();
+      document.getElementById('askAiInput').value = '';
+      openModal('askAiModal');
+    }
+
+    function openAskAiPractice(subject, i){
+      const row = practiceState[subject] && practiceState[subject].data;
+      if(!row) return;
+      const q = (row.questions || [])[i]; if(!q) return;
+      const chosen = (row.answers || {})[i];
+      openAskAiWithContext('科目：' + subject + '\n' + buildAskContext(q, chosen));
+    }
+
+    function openAskAiRecite(i){
+      if(!reciteRow) return;
+      const q = (reciteRow.questions || [])[i]; if(!q) return;
+      const chosen = (reciteRow.answers || {})[i];
+      openAskAiWithContext('科目：生物\n' + buildAskContext(q, chosen));
+    }
+
+    function renderAskAiChat(){
+      const box = document.getElementById('askAiChat');
+      if(!askAiMessages.length){ box.innerHTML = '<div style="color:var(--muted);font-size:13px">可以问：为什么选这个？这一步怎么想？还有类似的题吗？</div>'; return; }
+      box.innerHTML = askAiMessages.map(m => `<div style="align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};max-width:88%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.7;white-space:pre-wrap;background:${m.role === 'user' ? '#ffe9df' : '#f1f7f4'};color:#3b332f">${esc(m.content)}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendAskAi(){
+      const input = document.getElementById('askAiInput');
+      const text = input.value.trim();
+      if(!text || askAiBusy) return;
+      input.value = '';
+      askAiMessages.push({role:'user', content:text});
+      renderAskAiChat();
+      askAiBusy = true;
+      const box = document.getElementById('askAiChat');
+      const pending = document.createElement('div');
+      pending.style.cssText = 'align-self:flex-start;font-size:12px;color:var(--muted)';
+      pending.textContent = 'AI 正在思考…';
+      box.appendChild(pending);
+      try {
+        const res = await apiPost('/api/ask-ai', {question:text, context:askAiContext, history:askAiMessages.slice(0,-1)});
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.error || '请求失败');
+        askAiMessages.push({role:'assistant', content:data.answer});
+      } catch(e){
+        askAiMessages.push({role:'assistant', content:'出错了：' + e.message});
+      } finally { askAiBusy = false; renderAskAiChat(); }
+    }
 
     // ---------- 教师工作台 ----------
     async function loadTeacherData(){
