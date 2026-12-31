@@ -184,3 +184,10 @@ create policy "student_profiles_update_self" on public.student_profiles
 for update to authenticated
 using (id = auth.uid())
 with check (id = auth.uid());
+
+-- 服务器端（管理员审批）使用的 service_role 也需要表权限
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
