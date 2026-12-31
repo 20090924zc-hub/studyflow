@@ -108,12 +108,7 @@ def require_user():
 
 
 # ---------- 图片识题（智谱视觉模型） ----------
-def zhipu_vision(image_data_url, subject=""):
-    prompt = (
-        "你是高中题目识别助手。请把图片中的所有题目完整转写为文字，"
-        "保留题号、选项、公式（用普通文本或 LaTeX 表示）、标点和换行。"
-        "不要解答，不要添加图片里没有的内容。科目提示：" + (subject or "未指定")
-    )
+def zhipu_call(image_data_url, prompt):
     payload = json.dumps({
         "model": ZHIPU_MODEL,
         "messages": [{
@@ -136,6 +131,22 @@ def zhipu_vision(image_data_url, subject=""):
     with urlreq.urlopen(req, timeout=120) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     return data["choices"][0]["message"]["content"]
+
+
+def zhipu_vision(image_data_url, subject="", mode="question"):
+    if mode == "essay":
+        prompt = ("你是高中语文老师助手。请把图片中的作文正文完整转写为文字，保留段落和标点，"
+                  "不要批改，不要添加图片里没有的内容。如果图片上方有题目也一并转写。")
+    elif mode == "words":
+        prompt = ('图片里是英语单词表。请识别出所有英语单词，输出 JSON 数组，不要 Markdown。每项：'
+                  '{"en":"英文单词","zh":"图片里有中文释义就填写，没有就填空字符串"}。不要瞎编单词。')
+    else:
+        prompt = (
+            "你是高中题目识别助手。请把图片中的所有题目完整转写为文字，"
+            "保留题号、选项、公式（用普通文本或 LaTeX 表示）、标点和换行。"
+            "不要解答，不要添加图片里没有的内容。科目提示：" + (subject or "未指定")
+        )
+    return zhipu_call(image_data_url, prompt)
 
 
 def bearer_token():
@@ -380,6 +391,7 @@ def ocr():
     data = request.get_json(silent=True) or {}
     image = (data.get("image") or "").strip()
     subject = data.get("subject") or ""
+    mode = data.get("mode") or "question"
 
     if not image.startswith("data:image/"):
         return jsonify({"error": "请先上传一张图片"}), 400
@@ -389,7 +401,7 @@ def ocr():
         return jsonify({"error": "还没有配置 ZHIPU_API_KEY"}), 500
 
     try:
-        text = zhipu_vision(image, subject)
+        text = zhipu_vision(image, subject, mode)
     except Exception as exc:
         return jsonify({"error": "识别失败：" + str(exc)}), 502
 
@@ -587,6 +599,14 @@ def practice_today():
 - 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
 {{"category":"概念理解|过程分析|实验探究","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"],"source":"AI生成（仿高考真题风格）"}}
 """
+    elif subject == "数学":
+        prompt = f"""你是高中数学老师，请出一道{chapter or "中等难度"}的高考风格单项选择题（每日一题，只出 1 道）。
+要求：
+- 立足高考真题和各地模拟题的高频考法与难度，不要照抄原题。
+- 4 个选项 A-D，只有一个正确，难度要符合「{chapter or "3星"}」的描述。
+- 只输出 JSON 数组（只有一项），不要 Markdown，不要解释文字。结构：
+{{"category":"{chapter or "3星"}","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"],"source":"AI生成（仿高考真题风格）"}}
+"""
     else:
         if chapter == "全随机":
             scope = "高中化学全部内容，重点覆盖常考易错点：化学与生活常识、物质分类与俗名、离子检验、除杂、气体制备、实验基本操作、氧化还原、离子方程式、元素化合物等。"
@@ -732,6 +752,61 @@ def ask_ai():
     except Exception as exc:
         return jsonify({"error": "AI 回答失败：" + str(exc)}), 502
     return jsonify({"answer": answer})
+
+
+@app.post("/api/vocab/parse-image")
+def vocab_parse_image():
+    """英语单词拍照导入：先识别英文，缺中文时由 AI 自动补全释义。"""
+    user, err = require_user()
+    if err: return err
+    data = request.get_json(silent=True) or {}
+    image = (data.get("image") or "").strip()
+    if not image.startswith("data:image/"):
+        return jsonify({"error": "请先上传一张单词图片"}), 400
+    if not ZHIPU_API_KEY:
+        return jsonify({"error": "还没有配置 ZHIPU_API_KEY"}), 500
+
+    try:
+        raw = zhipu_call(image, '图片里是英语单词表。请识别所有英语单词，只输出 JSON 数组，不要 Markdown。'
+                                '每项：{"en":"英文单词","zh":"图片里有中文释义就填写，没有就填空字符串"}')
+        items = parse_model_json(raw)
+    except Exception as exc:
+        return jsonify({"error": "识别失败：" + str(exc)}), 502
+
+    if isinstance(items, dict):
+        items = items.get("words") or items.get("items") or []
+    if not isinstance(items, list) or not items:
+        return jsonify({"error": "没有识别到单词，请换一张清晰的图片"}), 502
+
+    cleaned = []
+    for it in items:
+        if not isinstance(it, dict): continue
+        en = str(it.get("en") or "").strip()
+        if not en: continue
+        cleaned.append({"en": en, "zh": str(it.get("zh") or "").strip()})
+    if not cleaned:
+        return jsonify({"error": "没有识别到单词"}), 502
+
+    missing = [c["en"] for c in cleaned if not c["zh"]]
+    if missing and API_KEY:
+        try:
+            prompt = '请给出下面这些高中英语单词常见的中文释义，只输出 JSON 数组，不要 Markdown。每项：{"en":"单词","zh":"中文释义"}。单词：' + "、".join(missing[:60])
+            raw2 = chat([{"role": "user", "content": prompt}], temperature=0.2)
+            translated = parse_model_json(raw2)
+            if isinstance(translated, list):
+                mapping = {}
+                for t in translated:
+                    if isinstance(t, dict) and t.get("en"):
+                        mapping[str(t["en"]).strip().lower()] = str(t.get("zh") or "").strip()
+                for c in cleaned:
+                    if not c["zh"]:
+                        c["zh"] = mapping.get(c["en"].lower(), "") or "待补充中文释义"
+        except Exception:
+            pass
+    for c in cleaned:
+        if not c["zh"]:
+            c["zh"] = "待补充中文释义"
+    return jsonify({"words": cleaned})
 
 
 @app.get("/")
