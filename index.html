@@ -235,7 +235,7 @@
           <div class="tool-row"><button class="tool" onclick="openModal('essayModal')"><span>✎</span><b>提交议论文</b><span>AI批改后进入历史记录</span></button><button class="tool" onclick="openModal('importModal')"><span>⇧</span><b>导入作业或试卷</b><span>数学、物理、化学、生物</span></button><button class="tool" onclick="switchView('vocab')"><span>Aa</span><b>开始背单词</b><span>新词与到期复习</span></button><button class="tool" onclick="switchView('errors')"><span>△</span><b>复习我的错题</b><span>查看解析与变式任务</span></button></div>
         </section>
 
-        <section id="teacher" class="view"><div class="page-head"><div><h1>教师工作台</h1><p id="teacherIdentity">教师端</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="openModal('teacherFileModal')">上传文件解析</button><button class="primary" onclick="openModal('questionModal')">＋ 新增题目</button><button class="ghost" onclick="logout()">退出教师账号</button></div></div><div class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">给学生布置任务</h3><div class="form-row"><label class="form-label">学生<select id="teacherStudentSelect"></select></label><label class="form-label">任务名称<input id="teacherTaskTitle" placeholder="例如：高三化学一诊错题训练" /></label></div><label class="form-label">说明<textarea id="teacherTaskInstruction" rows="3" placeholder="完成要求、截止时间等"></textarea></label><div id="teacherQuestionList" style="margin-top:12px"></div><div class="modal-actions"><button class="primary" onclick="assignTeacherTask()">布置任务</button></div></div><div class="section-title"><h3>已布置任务</h3></div><div id="teacherTaskList" class="grid" style="gap:12px"></div></section>
+        <section id="teacher" class="view"><div class="page-head"><div><h1>教师工作台</h1><p id="teacherIdentity">教师端</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="openModal('teacherFileModal')">上传文件解析</button><button class="primary" onclick="openModal('questionModal')">＋ 新增题目</button><button class="ghost" onclick="logout()">退出教师账号</button></div></div><div class="section-title"><h3 id="teacherSubjectPaperTitle">本学科试卷库 / 题目</h3></div><div id="teacherPaperList" class="grid" style="gap:12px;margin-bottom:18px"></div><div class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">给学生布置任务</h3><div class="form-row"><label class="form-label">学生<select id="teacherStudentSelect"></select></label><label class="form-label">任务名称<input id="teacherTaskTitle" placeholder="例如：高三化学一诊错题训练" /></label></div><label class="form-label">说明<textarea id="teacherTaskInstruction" rows="3" placeholder="完成要求、截止时间等"></textarea></label><div id="teacherQuestionList" style="margin-top:12px"></div><div class="modal-actions"><button class="primary" onclick="assignTeacherTask()">布置任务</button></div></div><div class="section-title"><h3>已布置任务</h3></div><div id="teacherTaskList" class="grid" style="gap:12px"></div><div class="section-title"><h3>学生完成的本学科作业</h3></div><div id="teacherWorkList" class="grid" style="gap:12px"></div></section>
 
         <section id="today" class="view"><div class="page-head"><div><h1>今日任务</h1><p id="taskSubtitle">根据你的重点科目安排，完成后会计入学习记录。</p></div><button class="primary" onclick="openModal('taskModal')">＋ 添加任务</button></div><div id="assignedTasksCard" class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">教师布置的任务</h3><div id="assignedTaskList"></div></div><div class="today-layout"><div class="card task-list"><div id="taskList"></div></div><div class="card focus-card"><h3>今日学习建议</h3><div class="focus-main"><span>重点突破</span><strong>化学 · 生物</strong><p>优先完成每日练习，再安排错题复习。</p></div><div class="focus-list"><div class="focus-item"><i class="tiny-dot"></i>化学常识题与实验操作题</div><div class="focus-item"><i class="tiny-dot"></i>生物知识点主动回忆</div><div class="focus-item"><i class="tiny-dot"></i>英语复习到期词汇</div><div class="focus-item"><i class="tiny-dot"></i>数学、物理导入作业后整理错题</div></div></div></div></section>
 
@@ -258,6 +258,7 @@
     </main>
   </div>
 
+  <div id="singleQuestionAssignModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>布置这道题</h3><button class="icon-btn" onclick="closeModal('singleQuestionAssignModal')">×</button></div><div id="singleQuestionPreview" style="font-size:13px;line-height:1.7;margin-bottom:12px"></div><label class="form-label">学生<select id="singleAssignStudent"></select></label><label class="form-label" style="display:block;margin-top:12px">任务名称<input id="singleAssignTitle" placeholder="例如：本周化学专题练习" /></label><div class="modal-actions"><button class="ghost" onclick="closeModal('singleQuestionAssignModal')">取消</button><button class="primary" onclick="submitSingleQuestionAssignment()">发布任务</button></div></div></div>
   <div id="studentTaskModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3 id="studentTaskTitle">教师任务</h3><button class="icon-btn" onclick="closeModal('studentTaskModal')">×</button></div><div id="studentTaskQuestions" style="max-height:300px;overflow:auto"></div><textarea id="studentTaskAnswer" rows="7" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px" placeholder="按题号写出你的答案"></textarea><div id="studentTaskResult" style="margin-top:12px;white-space:pre-wrap;line-height:1.7"></div><div class="modal-actions"><button class="primary" onclick="submitAssignedTask()">提交并 AI 批改</button></div></div></div>
   <div id="teacherFileModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>教师上传文件解析</h3><button class="icon-btn" onclick="closeModal('teacherFileModal')">×</button></div><label class="form-label">科目<select id="teacherFileSubject"><option>数学</option><option>物理</option><option>化学</option><option>生物</option><option>语文</option><option>英语</option></select></label><div class="drop-zone" onclick="document.getElementById('teacherFileInput').click()"><b>选择题目图片</b><span>支持 PNG / JPG，图片中可包含原题和答案</span><input id="teacherFileInput" type="file" accept="image/*" onchange="teacherFilePicked(this)" /></div><div id="teacherFileName" style="color:var(--muted);font-size:12px;margin-top:8px"></div><img id="teacherFilePreview" style="display:none;max-width:100%;max-height:180px;margin-top:10px;border-radius:12px"/><button class="primary" style="margin-top:12px" onclick="parseTeacherFile()">AI解析并拆题</button><div id="teacherParsedList" style="margin-top:12px;max-height:240px;overflow:auto"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('teacherFileModal')">关闭</button><button class="primary" onclick="saveParsedQuestions()">保存到题库</button></div></div></div>
   <div id="questionModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>新增题目</h3><button class="icon-btn" onclick="closeModal('questionModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="questionSubject"><option>数学</option><option>物理</option><option>化学</option><option>生物</option><option>语文</option><option>英语</option></select></label><label class="form-label">来源类型<select id="questionSourceType"><option>AI生成</option><option>高考真题</option><option>地区模拟题</option><option>教辅</option><option>教师上传</option></select></label></div><label class="form-label">题干<textarea id="questionStem" rows="5"></textarea></label><label class="form-label" style="display:block;margin-top:12px">选项（每行一个）<textarea id="questionOptions" rows="4" placeholder="A. ...
@@ -1133,7 +1134,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     let teacherImageData=null, teacherParsedQuestions=[];
     function teacherFilePicked(input){const f=input.files[0];if(!f)return;document.getElementById('teacherFileName').textContent='已选择：'+f.name;const r=new FileReader();r.onload=()=>{teacherImageData=r.result;const im=document.getElementById('teacherFilePreview');im.src=teacherImageData;im.style.display='block';};r.readAsDataURL(f);}
     async function parseTeacherFile(){if(!teacherImageData){toast('请先选择图片');return;}const box=document.getElementById('teacherParsedList');box.textContent='正在识别和拆题…';try{const res=await apiPost('/api/teacher/parse-image',{image:teacherImageData,subject:document.getElementById('teacherFileSubject').value});const d=await res.json();if(!res.ok)throw new Error(d.error||'解析失败');teacherParsedQuestions=d.questions||[];box.innerHTML=teacherParsedQuestions.map((q,i)=>`<label style="display:block;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px"><input type="checkbox" id="parsedQ${i}" checked> ${esc(q.stem||'')}</label>`).join('')||'没有识别到题目';toast('解析完成，请确认后保存');}catch(e){box.textContent=e.message;}}
-    async function saveParsedQuestions(){const selected=teacherParsedQuestions.filter((q,i)=>{const el=document.getElementById('parsedQ'+i);return el&&el.checked;});if(!selected.length){toast('没有选中的题目');return;}try{for(const q of selected){await sb('question_items',{method:'POST',body:{subject:q.subject||document.getElementById('teacherFileSubject').value,stem:q.stem||'',options:q.options||[],answer:q.answer||'',analysis:q.analysis||'',source_type:q.source_type||'教师上传',source_name:q.source_name||'教师上传文件'},prefer:'return=minimal'});}closeModal('teacherFileModal');await loadTeacherData();toast('题目已保存到独立题库');}catch(e){toast('保存失败：'+e.message);}}
+    async function saveParsedQuestions(){const selected=teacherParsedQuestions.filter((q,i)=>{const el=document.getElementById('parsedQ'+i);return el&&el.checked;});if(!selected.length){toast('没有选中的题目');return;}try{for(const q of selected){await sb('question_items',{method:'POST',body:{subject:currentTeacherSubject,paper_id:currentTeacherPaperId,stem:q.stem||'',options:q.options||[],answer:q.answer||'',analysis:q.analysis||'',source_type:q.source_type||'教师上传',source_name:q.source_name||'教师上传文件'},prefer:'return=minimal'});}closeModal('teacherFileModal');currentTeacherPaperId=null;await loadTeacherData();toast('题目已保存到独立题库');}catch(e){toast('保存失败：'+e.message);}}
 
     // ---------- AI 答疑 ----------
     let askAiContext = '', askAiMessages = [], askAiBusy = false;
@@ -1206,49 +1207,102 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     async function loadTeacherData(){
       if(accountRole !== 'teacher') return;
       try {
-        teacherStudents = await sb('student_profiles', {query:'select=*&order=name.asc'});
-        teacherQuestions = await sb('question_items', {query:'select=*&order=created_at.desc'});
-        teacherTasks = await sb('teacher_tasks', {query:'select=*&order=created_at.desc'});
-        teacherSubmissions = await sb('task_submissions', {query:'select=*&order=submitted_at.desc'}).catch(() => []);
+        const me=await sb('teacher_profiles',{query:'select=id,name,subject,status&limit=1'});
+        const teacher=me&&me[0];
+        if(!teacher || teacher.status!=='approved') throw new Error('教师账号未审批或资料不存在');
+        currentTeacherSubject=teacher.subject;
+        document.getElementById('teacherIdentity').textContent=teacher.name+' · '+teacher.subject+'教师';
+        document.getElementById('teacherSubjectPaperTitle').textContent=teacher.subject+'试卷库 / 题目';
+        const qs=document.getElementById('questionSubject'); qs.value=teacher.subject; qs.disabled=true;
+        const fs=document.getElementById('teacherFileSubject'); fs.value=teacher.subject; fs.disabled=true;
+        teacherStudents=await sb('student_profiles',{query:'select=*&order=name.asc'});
+        teacherQuestions=await sb('question_items',{query:'select=*&subject=eq.'+encodeURIComponent(currentTeacherSubject)+'&order=created_at.desc'});
+        teacherPapers=await sb('papers',{query:'select=*&subject=eq.'+encodeURIComponent(currentTeacherSubject)+'&order=year.desc'}).catch(()=>[]);
+        teacherTasks=await sb('teacher_tasks',{query:'select=*&order=created_at.desc'});
+        teacherSubmissions=await sb('task_submissions',{query:'select=*&order=submitted_at.desc'}).catch(()=>[]);
+        teacherWork=await sb('assignments',{query:'select=*&order=created_at.desc'}).catch(()=>[]);
         const select=document.getElementById('teacherStudentSelect');
-        select.innerHTML = teacherStudents.length ? teacherStudents.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.student_id)}</option>`).join('') : '<option value="">暂无学生</option>';
-        renderTeacherQuestions(); renderTeacherTasks();
+        select.innerHTML=teacherStudents.length?teacherStudents.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.student_id)}</option>`).join(''):'<option value="">暂无学生</option>';
+        renderTeacherQuestions(); renderTeacherPaperList(); renderTeacherTasks(); renderTeacherWork();
       } catch(e){ toast('教师数据读取失败：'+e.message); }
     }
 
     function renderTeacherQuestions(){
       const el=document.getElementById('teacherQuestionList');
-      if(!teacherQuestions.length){ el.innerHTML='<div style="color:var(--muted);font-size:13px">还没有独立题目，请先新增题目或等待题库拆题。</div>'; return; }
-      el.innerHTML='<div style="font-size:12px;color:var(--muted);margin-bottom:8px">选择要布置的题目</div>'+teacherQuestions.slice(0,100).map(q=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px"><input type="checkbox" value="${q.id}" onchange="toggleTeacherQuestion(${q.id},this.checked)" ${teacherSelectedQuestions.has(String(q.id))?'checked':''}><span><b>${esc(q.subject)} · ${esc(q.source_name||'')}</b><br>${esc(q.stem).slice(0,120)}</span></label>`).join('');
+      const list=teacherQuestions.filter(q=>q.subject===currentTeacherSubject);
+      if(!list.length){ el.innerHTML='<div style="color:var(--muted);font-size:13px">本学科还没有已选题目，请从上方试卷库点「布置」，或新增/上传题目。</div>'; return; }
+      el.innerHTML='<div style="font-size:12px;color:var(--muted);margin-bottom:8px">本学科任务题目选择</div>'+list.slice(0,100).map(q=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px"><input type="checkbox" value="${q.id}" onchange="toggleTeacherQuestion(${q.id},this.checked)" ${teacherSelectedQuestions.has(String(q.id))?'checked':''}><span><b>${esc(q.source_name||'题目')} · ${esc(q.chapter||'')}</b><br>${esc(q.stem).slice(0,120)}</span></label>`).join('');
     }
-    function toggleTeacherQuestion(id, checked){ const key=String(id); if(checked) teacherSelectedQuestions.add(key); else teacherSelectedQuestions.delete(key); }
+
+    function renderTeacherPaperList(){
+      const el=document.getElementById('teacherPaperList');
+      const validQuestions=teacherQuestions.filter(q=>q.subject===currentTeacherSubject);
+      if(!teacherPapers.length && !validQuestions.length){el.innerHTML='<div class="card" style="padding:16px;color:var(--muted);font-size:13px">本学科试卷库暂时没有试卷或独立题目。教师上传解析或手动新增后，可在这里按题布置。</div>';return;}
+      const paperCards=teacherPapers.map(p=>{
+        const qs=validQuestions.filter(q=>String(q.paper_id)===String(p.id));
+        return `<div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(p.title)}</b><span class="pill">${esc(p.exam_type)} · ${esc(p.year||'')}</span></div><div style="color:var(--muted);font-size:12px;margin:5px 0">${esc(p.grade||'')} ${esc(p.region||'')}</div><button class="ghost" style="margin:6px 0" onclick="openPaperParse(${p.id})">上传试卷并 AI 拆题</button>${qs.length?qs.map(q=>singleQuestionRow(q)).join(''):'<div style="font-size:12px;color:var(--muted);margin-top:8px">这套试卷还没有拆分题目</div>'}</div>`;
+      }).join('');
+      const loose=validQuestions.filter(q=>!q.paper_id);
+      el.innerHTML=paperCards+(loose.length?`<div class="card" style="padding:16px"><b>独立题目</b>${loose.map(q=>singleQuestionRow(q)).join('')}</div>`:'');
+    }
+    function openPaperParse(paperId){
+      const paper=teacherPapers.find(p=>String(p.id)===String(paperId));
+      if(!paper||paper.subject!==currentTeacherSubject){toast('只能解析本学科试卷');return;}
+      currentTeacherPaperId=paper.id;
+      document.getElementById('teacherFileSubject').value=currentTeacherSubject;
+      openModal('teacherFileModal');
+    }
+    function singleQuestionRow(q){return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:10px 0;font-size:13px"><div><span style="color:var(--muted)">${esc(q.question_type||'题目')} · ${esc(q.source_name||'')}</span><br>${esc(q.stem).slice(0,180)}</div><button class="primary" style="flex:none" onclick="openSingleQuestionAssign(${q.id})">布置</button></div>`;}
+    function toggleTeacherQuestion(id, checked){const q=teacherQuestions.find(x=>String(x.id)===String(id));if(!q||q.subject!==currentTeacherSubject)return;const key=String(id);if(checked)teacherSelectedQuestions.add(key);else teacherSelectedQuestions.delete(key);}
+
+    async function openSingleQuestionAssign(id){
+      const q=teacherQuestions.find(x=>String(x.id)===String(id));if(!q||q.subject!==currentTeacherSubject){toast('只能布置本学科题目');return;}
+      currentSingleQuestion=q;
+      const select=document.getElementById('singleAssignStudent');select.innerHTML=teacherStudents.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.student_id)}</option>`).join('')||'<option value="">暂无学生</option>';
+      document.getElementById('singleAssignTitle').value=(q.source_name||currentTeacherSubject)+'练习';
+      document.getElementById('singleQuestionPreview').textContent=q.stem;
+      openModal('singleQuestionAssignModal');
+    }
+    async function submitSingleQuestionAssignment(){
+      const q=currentSingleQuestion,student=document.getElementById('singleAssignStudent').value,title=document.getElementById('singleAssignTitle').value.trim();
+      if(!q||q.subject!==currentTeacherSubject||!student||!title){toast('请检查题目、学生和任务名称');return;}
+      try{
+        const rows=await sb('teacher_tasks',{method:'POST',body:{teacher_id:session.user.id,student_id:student,subject:currentTeacherSubject,title,instruction:''},prefer:'return=representation'});
+        await sb('task_questions',{method:'POST',body:{task_id:rows[0].id,question_id:q.id,question_order:1},prefer:'return=minimal'});
+        teacherTasks.unshift(rows[0]);renderTeacherTasks();closeModal('singleQuestionAssignModal');toast('已向指定学生布置这道题');
+      }catch(e){toast('布置失败：'+e.message);}
+    }
 
     async function saveTeacherQuestion(){
       const stem=document.getElementById('questionStem').value.trim();
-      if(!stem){ toast('请填写题干'); return; }
+      if(!stem){toast('请填写题干');return;}
       const options=document.getElementById('questionOptions').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
-      const body={subject:document.getElementById('questionSubject').value, stem, options, answer:document.getElementById('questionAnswer').value.trim(), analysis:document.getElementById('questionAnalysis').value.trim(), source_type:document.getElementById('questionSourceType').value, source_name:document.getElementById('questionSourceType').value};
-      try { const rows=await sb('question_items',{method:'POST',body,prefer:'return=representation'}); teacherQuestions.unshift(rows[0]); renderTeacherQuestions(); closeModal('questionModal'); toast('题目已保存'); }
-      catch(e){ toast('保存失败：'+e.message); }
+      const body={subject:currentTeacherSubject,stem,options,answer:document.getElementById('questionAnswer').value.trim(),analysis:document.getElementById('questionAnalysis').value.trim(),source_type:document.getElementById('questionSourceType').value,source_name:document.getElementById('questionSourceType').value};
+      try{const rows=await sb('question_items',{method:'POST',body,prefer:'return=representation'});teacherQuestions.unshift(rows[0]);renderTeacherQuestions();renderTeacherPaperList();closeModal('questionModal');toast('题目已保存到'+currentTeacherSubject+'题库');}catch(e){toast('保存失败：'+e.message);}
     }
 
     async function assignTeacherTask(){
-      const student=document.getElementById('teacherStudentSelect').value;
-      const title=document.getElementById('teacherTaskTitle').value.trim();
-      if(!student || !title || !teacherSelectedQuestions.size){ toast('请选择学生、填写任务名称并至少勾选一道题'); return; }
-      try {
-        const rows=await sb('teacher_tasks',{method:'POST',body:{teacher_id:session.user.id,student_id:student,subject:(teacherQuestions.find(q=>teacherSelectedQuestions.has(String(q.id)))||{}).subject||'综合',title,instruction:document.getElementById('teacherTaskInstruction').value.trim()},prefer:'return=representation'});
-        const task=rows[0];
-        const links=Array.from(teacherSelectedQuestions).map((id,i)=>({task_id:task.id,question_id:Number(id),question_order:i+1}));
+      const student=document.getElementById('teacherStudentSelect').value,title=document.getElementById('teacherTaskTitle').value.trim();
+      const selected=teacherQuestions.filter(q=>teacherSelectedQuestions.has(String(q.id))&&q.subject===currentTeacherSubject);
+      if(!student||!title||!selected.length){toast('请选择学生、填写任务名称并勾选本学科题目');return;}
+      try{
+        const rows=await sb('teacher_tasks',{method:'POST',body:{teacher_id:session.user.id,student_id:student,subject:currentTeacherSubject,title,instruction:document.getElementById('teacherTaskInstruction').value.trim()},prefer:'return=representation'});
+        const links=selected.map((q,i)=>({task_id:rows[0].id,question_id:q.id,question_order:i+1}));
         await sb('task_questions',{method:'POST',body:links,prefer:'return=minimal'});
-        teacherTasks.unshift(task); renderTeacherTasks(); teacherSelectedQuestions.clear(); renderTeacherQuestions(); document.getElementById('teacherTaskTitle').value=''; toast('任务已布置');
-      } catch(e){ toast('布置失败：'+e.message); }
+        teacherTasks.unshift(rows[0]);renderTeacherTasks();teacherSelectedQuestions.clear();renderTeacherQuestions();document.getElementById('teacherTaskTitle').value='';toast('任务已布置');
+      }catch(e){toast('布置失败：'+e.message);}
     }
 
     function renderTeacherTasks(){
       const el=document.getElementById('teacherTaskList');
       if(!teacherTasks.length){el.innerHTML='<div class="card" style="padding:22px;color:var(--muted);font-size:13px">还没有布置任务。</div>';return;}
-      el.innerHTML=teacherTasks.map(t=>{const st=teacherStudents.find(x=>x.id===t.student_id);const subs=teacherSubmissions.filter(x=>String(x.task_id)===String(t.id));return `<div class="card" style="padding:18px"><b>${esc(t.title)}</b><div style="color:var(--muted);font-size:12px;margin-top:6px">学生：${esc(st?st.name:t.student_id)} · 科目：${esc(t.subject)} · 状态：${esc(t.status)}</div><p style="font-size:13px;line-height:1.6">${esc(t.instruction||'')}</p><div style="font-size:13px"><b>提交与 AI 批改</b>${subs.length?subs.map(x=>`<details style="margin-top:8px"><summary style="cursor:pointer">${esc(x.status)} · ${x.score==null?'未评分':esc(x.score)+' 分'} · ${esc(x.submitted_at||'')}</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(x.ai_result||{},null,2))}</pre></details>`).join(''):'<div style="color:var(--muted);margin-top:6px">暂无提交</div>'}</div></div>`}).join('');
+      el.innerHTML=teacherTasks.filter(t=>t.subject===currentTeacherSubject).map(t=>{const st=teacherStudents.find(x=>x.id===t.student_id);const subs=teacherSubmissions.filter(x=>String(x.task_id)===String(t.id));return `<div class="card" style="padding:18px"><b>${esc(t.title)}</b><div style="color:var(--muted);font-size:12px;margin-top:6px">学生：${esc(st?st.name:t.student_id)} · 科目：${esc(t.subject)} · 状态：${esc(t.status)}</div><p style="font-size:13px;line-height:1.6">${esc(t.instruction||'')}</p><div style="font-size:13px"><b>学生提交与 AI 批改</b>${subs.length?subs.map(x=>`<details style="margin-top:8px"><summary style="cursor:pointer">${esc(x.status)} · ${x.score==null?'未评分':esc(x.score)+' 分'} · ${esc(x.submitted_at||'')}</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(x.ai_result||{},null,2))}</pre></details>`).join(''):'<div style="color:var(--muted);margin-top:6px">暂无提交</div>'}</div></div>`}).join('')||'<div class="card" style="padding:22px;color:var(--muted);font-size:13px">本学科还没有布置任务。</div>';
+    }
+
+    function renderTeacherWork(){
+      const el=document.getElementById('teacherWorkList'); if(!el)return;
+      if(!teacherWork.length){el.innerHTML='<div class="card" style="padding:16px;color:var(--muted);font-size:13px">暂时没有学生提交的本学科作业。</div>';return;}
+      el.innerHTML=teacherWork.filter(a=>a.subject===currentTeacherSubject).map(a=>{const st=teacherStudents.find(x=>x.id===a.user_id);return `<div class="card" style="padding:18px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(a.title||'学生作业')}</b><span class="pill">${esc(a.subject)} · ${esc(a.status||'')}</span></div><div style="color:var(--muted);font-size:12px;margin:5px 0">学生：${esc(st?st.name:a.user_id)} · ${esc(a.created_at||'')}</div><details style="margin-top:8px"><summary style="cursor:pointer">查看题目、AI解答和批改</summary><div style="white-space:pre-wrap;font-size:12px;line-height:1.6;margin-top:8px"><b>题目</b>\n${esc(a.question_text||'')}\n\n<b>AI参考解答</b>\n${esc(a.ai_solution||'')}\n\n<b>学生答案</b>\n${esc(a.user_answers||'')}\n\n<b>AI批改建议</b>\n${esc(a.grading_result||'')}</div></details></div>`}).join('')||'<div class="card" style="padding:16px;color:var(--muted);font-size:13px">暂时没有学生提交的本学科作业。</div>';
     }
 
     async function loadAdminTeachers(){
