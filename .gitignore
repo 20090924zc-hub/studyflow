@@ -1,0 +1,4 @@
+studyflow.env
+.env
+__pycache__/
+*.pyc
