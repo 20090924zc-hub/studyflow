@@ -524,6 +524,10 @@ AI参考解答：
             except Exception:
                 # 作业批改结果已经保存，单条错题写入失败不让整次批改丢失
                 continue
+        try:
+            anonymize_wrong_to_bank(token, subject, result.get("wrong_items") or [])
+        except Exception:
+            pass
         return jsonify({
             "assignment": (updated or [assignment])[0],
             "result": result,
@@ -531,6 +535,55 @@ AI参考解答：
         })
     except Exception as exc:
         return jsonify({"error": "批改失败：" + str(exc)}), 502
+
+
+def anonymize_wrong_to_bank(token, subject, wrong_items):
+    """把学生的错题匿名整理成标准单选题，存入公共题库（不记录学生信息）。"""
+    if not wrong_items or not API_KEY:
+        return 0
+    listing = []
+    for it in wrong_items[:8]:
+        if isinstance(it, dict):
+            listing.append("- " + str(it.get("title") or "") + "：" + str(it.get("content") or "") + "（原解析：" + str(it.get("analysis") or "") + "）")
+    if not listing:
+        return 0
+    prompt = ('下面是高中' + subject + '学生的错题（已匿名）。请整理成标准单项选择题，只输出 JSON 数组，不要 Markdown。'
+              '每项结构：{"question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"A","explanation":"解析","difficulty":"1星~5星","source":"原题能看出出处就写（如 2024年新课标I卷 第3题），看不出就留空"}。\n错题：\n' + '\n'.join(listing))
+    try:
+        raw = chat([{"role": "user", "content": prompt}], temperature=0.2)
+    except Exception:
+        return 0
+    items = parse_model_json(raw)
+    if not isinstance(items, list):
+        return 0
+    saved = 0
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        opts = it.get("options") or []
+        ans = str(it.get("answer") or "").strip().upper()[:1]
+        if not it.get("question") or len(opts) < 4 or ans not in "ABCD":
+            continue
+        body = {
+            "subject": subject,
+            "chapter": it.get("difficulty") or "3星",
+            "question_type": "单选",
+            "stem": it.get("question"),
+            "options": opts[:4],
+            "answer": ans,
+            "analysis": it.get("explanation") or "",
+            "source_type": "匿名错题",
+            "source_name": (it.get("source") or "").strip() or "匿名错题（AI整理）",
+        }
+        try:
+            if SUPABASE_SECRET_KEY:
+                admin_rest("question_items", "POST", body)
+            else:
+                supabase_rest(token, "question_items", "POST", body, "return=minimal")
+            saved += 1
+        except Exception:
+            continue
+    return saved
 
 
 @app.post("/api/practice/today")
@@ -707,6 +760,29 @@ def practice_today():
     if not cleaned:
         return jsonify({"error": "生成结果无法使用，请稍后重试"}), 502
     cleaned = cleaned[:count]
+
+    # 化学/生物：题库里有题（含匿名错题整理的题）就掺一道进去
+    if mode == "quiz" and subject in ("化学", "生物"):
+        try:
+            qrows = supabase_rest(token, f"question_items?subject=eq.{urlparse.quote(subject)}&select=*", "GET") or []
+            if qrows:
+                day = (datetime.now(timezone.utc) + timedelta(hours=8)).timetuple().tm_yday
+                pick = qrows[day % len(qrows)]
+                opts = pick.get("options") or []
+                ans = str(pick.get("answer") or "").strip().upper()[:1]
+                if len(opts) >= 4 and ans in "ABCD" and pick.get("stem"):
+                    bank_item = {
+                        "category": pick.get("chapter") or "题库",
+                        "question": pick.get("stem"),
+                        "options": opts[:4],
+                        "answer": ans,
+                        "explanation": pick.get("analysis") or "",
+                        "tags": [],
+                        "source": pick.get("source_name") or "题库",
+                    }
+                    cleaned = [bank_item] + cleaned[:max(0, count - 1)]
+        except Exception:
+            pass
 
     try:
         if existing_id:
