@@ -92,3 +92,9 @@ API 密钥不要直接写进网页文件，应该放在后端环境变量中。
 `migration_english.sql` 需要在 Supabase SQL Editor 中运行一次。它会增加每日新词设置、单词首次进入复习的日期，以及个人英语好词、短语、句子积累表。
 
 英语复习保留三个反馈等级：认识、模糊、不认识。它不会强制用户输入中文。
+
+## 化学每日练习
+
+`migration_chem_practice.sql` 会创建 `practice_daily` 表。每天首次进入「化学练习」页面时，后端会调用 DeepSeek 生成一组题（题量可在设置里修改，默认 5，范围 1~15），按用户和日期缓存在表中。
+
+题目结构包含 category、question、options、answer、explanation、tags。答完全部题目后自动记为打卡完成。后续如要改为从真题/教辅题库抽题，可以在这个接口里先查题库再回退到 AI 出题。
