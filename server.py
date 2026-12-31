@@ -194,7 +194,11 @@ def admin_rest(path, method="GET", body=None):
             raw=resp.read().decode("utf-8")
     except HTTPError as exc:
         if exc.code in (401, 403):
-            raise RuntimeError("SUPABASE_SECRET_KEY 无效：请检查 Render 里填的是 Supabase 的 secret key，且没有多余空格") from exc
+            try:
+                detail = exc.read().decode("utf-8")[:200]
+            except Exception:
+                detail = ""
+            raise RuntimeError("SUPABASE_SECRET_KEY 被拒绝（" + str(exc.code) + "）：" + detail) from exc
         raise
     return json.loads(raw) if raw else None
 
