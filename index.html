@@ -234,7 +234,7 @@
 
         <section id="vocab" class="view"><div class="page-head"><div><h1>英语词汇</h1><p>新词学习、到期复习和作文表达积累集中在这里。</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" onclick="openModal('expressionModal')">＋ 积累表达</button><button class="primary" onclick="openModal('wordModal')">＋ 导入单词</button></div></div><div class="notice">复习算法采用“新词 + 到期复习”结构。认识会拉长间隔，模糊会缩短间隔，不认识会在本轮再次出现。后续可替换为 FSRS 或接入更完整的词典服务。</div><div class="vocab-layout"><div class="card word-card"><span class="word-label" id="wordProgress">今日复习 0 / 0</span><div class="word" id="wordText">暂无单词</div><div class="phonetic" id="wordPhonetic">导入你的单词书开始学习</div><div class="word-answer hidden" id="wordAnswer"></div><button class="ghost" id="showAnswerBtn" onclick="showAnswer()">显示中文</button><div class="review-actions" style="margin-top:14px"><button class="again" onclick="rateWord('again')">不认识</button><button class="fuzzy" onclick="rateWord('hard')">模糊</button><button class="know" onclick="rateWord('good')">认识</button></div></div><div class="card word-side"><h3>词汇学习概况</h3><div class="mini-stat"><span>词库总量</span><b id="wordTotal">0</b></div><div class="mini-stat"><span>今日新词</span><b id="wordNew">0 / 2</b></div><div class="mini-stat"><span>待复习</span><b id="wordDue">0</b></div><div class="mini-stat"><span>已掌握</span><b id="wordMastered">0</b></div><h3 style="margin-top:25px">近七天学习量</h3><div class="chart"><i class="bar" style="height:35%"><small>一</small></i><i class="bar" style="height:50%"><small>二</small></i><i class="bar" style="height:28%"><small>三</small></i><i class="bar" style="height:72%"><small>四</small></i><i class="bar" style="height:45%"><small>五</small></i><i class="bar" style="height:85%"><small>六</small></i><i class="bar" style="height:58%"><small>日</small></i></div></div></div><div class="card" style="margin-top:18px;padding:22px"><div class="section-title" style="margin:0 0 14px"><h3>作文表达积累</h3><a onclick="openModal('expressionModal')">添加一条</a></div><div id="expressionList" style="display:grid;gap:10px"><div style="color:var(--muted);font-size:13px">还没有积累内容</div></div></div></section>
 
-        <section id="bio" class="view"><div class="page-head"><div><h1>生物每日练习</h1><p>每天一点，专攻常考易错点、过程分析和实验探究。</p></div></div><div class="filter-row" style="margin-bottom:14px"><button class="filter active" id="bioTabQuiz" onclick="switchBioMode('quiz')">题目练习</button><button class="filter" id="bioTabRecite" onclick="switchBioMode('recite')">知识点背诵</button></div><div id="bioQuizPanel"><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="bioChapter"><option>全随机</option><option>必修1 第1章 走近细胞</option><option>必修1 第2章 组成细胞的分子</option><option>必修1 第3章 细胞的基本结构</option><option>必修1 第4章 细胞的物质输入和输出</option><option>必修1 第5章 细胞的能量供应和利用</option><option>必修1 第6章 细胞的生命历程</option><option>必修2 第1章 遗传因子的发现</option><option>必修2 第2章 基因和染色体的关系</option><option>必修2 第3章 基因的本质</option><option>必修2 第4章 基因的表达</option><option>必修2 第5章 基因突变及其他变异</option><option>必修2 第6章 生物的进化</option><option>选必1 第1章 人体的内环境与稳态</option><option>选必1 第2章 神经调节</option><option>选必1 第3章 体液调节</option><option>选必1 第4章 免疫调节</option><option>选必1 第5章 植物生命活动的调节</option><option>选必2 第1章 种群及其动态</option><option>选必2 第2章 群落及其演替</option><option>选必2 第3章 生态系统及其稳定性</option><option>选必2 第4章 人与环境</option><option>选必3 第1章 发酵工程</option><option>选必3 第2章 细胞工程</option><option>选必3 第3章 基因工程</option><option>选必3 第4章 生物技术的安全性与伦理问题</option></select></label><label class="form-label" style="width:110px">题目数量<input id="bioCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startPractice('生物')">开始练习 / 换一组</button></div><div class="notice" id="bioProgressNote">进入页面后会自动准备今天的题目。</div><div id="bioQuestions"></div></div><div id="bioRecitePanel" style="display:none"><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">背诵章节<select id="reciteChapter"></select></label><label class="form-label" style="width:110px">知识点数量<input id="reciteCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="loadRecite()">开始背诵 / 换一组</button></div><div class="notice" id="reciteProgressNote">选择章节后开始背诵，按提示回忆，再看要点。</div><div id="reciteList"></div></div></section>
+        <section id="bio" class="view"><div class="page-head"><div><h1>生物每日练习</h1><p>每天一点，专攻常考易错点、过程分析和实验探究。</p></div></div><div class="filter-row" style="margin-bottom:14px"><button class="filter active" id="bioTabQuiz" onclick="switchBioMode('quiz')">题目练习</button><button class="filter" id="bioTabRecite" onclick="switchBioMode('recite')">知识点背诵</button></div><div id="bioQuizPanel"><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="bioChapter"><option>全随机</option><option>必修1 第1章 走近细胞</option><option>必修1 第2章 组成细胞的分子</option><option>必修1 第3章 细胞的基本结构</option><option>必修1 第4章 细胞的物质输入和输出</option><option>必修1 第5章 细胞的能量供应和利用</option><option>必修1 第6章 细胞的生命历程</option><option>必修2 第1章 遗传因子的发现</option><option>必修2 第2章 基因和染色体的关系</option><option>必修2 第3章 基因的本质</option><option>必修2 第4章 基因的表达</option><option>必修2 第5章 基因突变及其他变异</option><option>必修2 第6章 生物的进化</option><option>选必1 第1章 人体的内环境与稳态</option><option>选必1 第2章 神经调节</option><option>选必1 第3章 体液调节</option><option>选必1 第4章 免疫调节</option><option>选必1 第5章 植物生命活动的调节</option><option>选必2 第1章 种群及其动态</option><option>选必2 第2章 群落及其演替</option><option>选必2 第3章 生态系统及其稳定性</option><option>选必2 第4章 人与环境</option><option>选必3 第1章 发酵工程</option><option>选必3 第2章 细胞工程</option><option>选必3 第3章 基因工程</option><option>选必3 第4章 生物技术的安全性与伦理问题</option></select></label><label class="form-label" style="width:110px">题目数量<input id="bioCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startPractice('生物')">开始练习 / 换一组</button></div><div class="notice" id="bioProgressNote">进入页面后会自动准备今天的题目。</div><div id="bioQuestions"></div></div><div id="bioRecitePanel" style="display:none"><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">背诵章节<select id="reciteChapter"></select></label><label class="form-label" style="width:110px">题目数量（20-30）<input id="reciteCountNow" type="number" min="20" max="30" value="20" /></label><button class="primary" onclick="loadRecite()">开始背诵 / 换一组</button></div><div class="notice" id="reciteProgressNote">选择章节后开始背诵，按提示回忆，再看要点。</div><div id="reciteList"></div><div id="reciteSummary" style="display:none;margin-top:6px"></div></div></section>
 
 <section id="chem" class="view"><div class="page-head"><div><h1>化学每日练习</h1><p>每天一点，专攻常考易错点、实验操作和重难点。</p></div></div><div class="card" style="padding:16px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="form-label" style="flex:1;min-width:170px">练习章节<select id="chemChapter"><option>全随机</option><option>必修一 第1章 物质及其变化</option><option>必修一 第2章 海水中的重要元素——钠和氯</option><option>必修一 第3章 铁 金属材料</option><option>必修一 第4章 物质结构 元素周期律</option><option>必修二 第5章 化工生产中的重要非金属元素</option><option>必修二 第6章 化学反应与能量</option><option>必修二 第7章 有机化合物</option><option>必修二 第8章 化学与可持续发展</option><option>选必1 第1章 化学反应的热效应</option><option>选必1 第2章 化学反应速率与化学平衡</option><option>选必1 第3章 水溶液中的离子反应与平衡</option><option>选必1 第4章 化学反应与电能</option><option>选必2 第1章 原子结构与性质</option><option>选必2 第2章 分子结构与性质</option><option>选必2 第3章 晶体结构与性质</option><option>选必3 第1章 有机化合物的结构特点与研究方法</option><option>选必3 第2章 烃</option><option>选必3 第3章 烃的衍生物</option><option>选必3 第4章 生物大分子</option><option>选必3 第5章 合成高分子</option><option>实验操作专项</option></select></label><label class="form-label" style="width:110px">题目数量<input id="chemCountNow" type="number" min="1" max="15" value="5" /></label><button class="primary" onclick="startPractice('化学')">开始练习 / 换一组</button></div><div class="notice" id="chemProgressNote">进入页面后会自动准备今天的题目。</div><div id="chemQuestions"></div></section>
 
@@ -596,37 +596,74 @@
       finally { reciteLoading = false; }
     }
 
+    function reciteNormalize(s){ return String(s||'').replace(/\s+/g,'').replace(/[，。；：、！？"'“”‘’（）()]/g,'').toLowerCase(); }
+
+    function reciteCorrect(q, val){
+      if(q.type === '判断') return val === q.answer;
+      const accept = String(q.answer||'').split(/[\/／或；;，,]/).map(reciteNormalize).filter(Boolean);
+      return accept.includes(reciteNormalize(val));
+    }
+
     function renderRecite(){
       const box = document.getElementById('reciteList');
+      const summary = document.getElementById('reciteSummary');
       const items = (reciteRow && reciteRow.questions) || [];
       const ans = (reciteRow && reciteRow.answers) || {};
       const done = Object.keys(ans).length;
-      document.getElementById('reciteProgressNote').textContent = (reciteRow && reciteRow.chapter ? '章节：' + reciteRow.chapter + '　' : '') + (reciteRow && reciteRow.completed_at ? '今日背诵已打卡完成，共 ' + items.length + ' 个知识点。' : '已处理 ' + done + ' / ' + items.length + ' 个知识点');
-      if(!items.length){ box.innerHTML = '<div class="card" style="padding:20px;color:var(--muted);font-size:13px">还没有内容，点「开始背诵」。</div>'; return; }
+      const finished = !!(reciteRow && reciteRow.completed_at);
+      document.getElementById('reciteProgressNote').textContent = (reciteRow && reciteRow.chapter ? '章节：' + reciteRow.chapter + '　' : '') + (finished ? '今日背诵已打卡完成，共 ' + items.length + ' 题。' : '已答 ' + done + ' / ' + items.length + ' 题');
+      if(!items.length){ box.innerHTML = '<div class="card" style="padding:20px;color:var(--muted);font-size:13px">还没有内容，点「开始背诵」。</div>'; summary.style.display='none'; return; }
       box.innerHTML = items.map((it, i) => {
-        const state = ans[i];
-        const shown = reciteRevealed.has(i) || state !== undefined;
-        const answerHtml = shown ? `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:#f1f7f4;border:1px solid #dbeee3;font-size:13px;line-height:1.7">${esc(it.answer || '')}</div>` : `<button class="ghost" style="margin-top:10px" onclick="revealRecite(${i})">显示要点</button>`;
-        const markHtml = shown && state === undefined ? `<div style="display:flex;gap:8px;margin-top:10px"><button class="know" style="flex:1;padding:10px;border-radius:12px;font-weight:700" onclick="markRecite(${i},'known')">记住了</button><button class="fuzzy" style="flex:1;padding:10px;border-radius:12px;font-weight:700" onclick="markRecite(${i},'again')">还要再看</button></div>` : (state ? `<div style="margin-top:10px;font-size:12px;color:${state==='known'?'var(--green)':'#b98525'}">${state==='known'?'已标记：记住了':'已标记：还要再看'}</div>` : '');
-        return `<div class="card" style="padding:20px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span class="task-tag">${esc(it.topic || '知识点')}</span><span style="color:var(--muted);font-size:12px">第 ${i+1} 个</span></div><div style="font-weight:700;font-size:14px;line-height:1.7">${esc(it.prompt || '')}</div>${answerHtml}${markHtml}</div>`;
+        const chosen = ans[i];
+        const isDone = chosen !== undefined;
+        const type = it.type || '判断';
+        const correct = isDone && reciteCorrect(it, chosen);
+        let answerArea = '';
+        if(!isDone){
+          if(type === '填空'){
+            answerArea = `<div style="display:flex;gap:8px;margin-top:12px"><input id="reciteInput${i}" placeholder="填写答案" style="flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:12px;outline:none" /><button class="primary" onclick="submitReciteFill(${i})">提交</button></div>`;
+          } else {
+            answerArea = `<div style="display:flex;gap:8px;margin-top:12px"><button class="know" style="flex:1;padding:10px;border-radius:12px;font-weight:700" onclick="chooseRecite(${i},'对')">对</button><button class="again" style="flex:1;padding:10px;border-radius:12px;font-weight:700" onclick="chooseRecite(${i},'错')">错</button></div>`;
+          }
+        } else {
+          answerArea = `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案：' + esc(it.answer)}</b><br>${esc(it.explanation || '')}<br><span style="color:var(--muted);font-size:12px">${(it.tags || []).join(' · ')}</span></div>`;
+        }
+        return `<div class="card" style="padding:20px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span class="task-tag">${esc(type)} · ${esc(it.topic || '知识点')}</span><span style="color:var(--muted);font-size:12px">第 ${i+1} 题</span></div><div style="font-weight:700;font-size:14px;line-height:1.7">${esc(it.statement || '')}</div>${answerArea}</div>`;
       }).join('');
+      if(finished){
+        const wrong = items.filter((q, i) => ans[i] !== undefined && !reciteCorrect(q, ans[i]));
+        const topics = Array.from(new Set(wrong.map(w => (w.topic || '未分类') )));
+        summary.style.display = 'block';
+        summary.innerHTML = wrong.length
+          ? `<div class="card" style="padding:20px;border-color:#f3dfd5;background:#fff8f4"><h3 style="margin:0 0 10px">需要复习的知识点</h3><p style="margin:0 0 10px;color:var(--muted);font-size:13px">错题 ${wrong.length} 道，涉及 ${topics.length} 个知识点：</p><div>${topics.map(t=>`<span class="pill" style="margin:0 6px 6px 0;display:inline-block">${esc(t)}</span>`).join('')}</div></div>`
+          : `<div class="card" style="padding:20px;border-color:#dbeee3;background:#f1f7f4"><h3 style="margin:0 0 8px">全部答对</h3><p style="margin:0;color:var(--muted);font-size:13px">这一组知识点掌握得不错。</p></div>`;
+      } else {
+        summary.style.display = 'none';
+      }
     }
 
-    function revealRecite(i){ reciteRevealed.add(i); renderRecite(); }
-
-    async function markRecite(i, value){
+    async function chooseRecite(i, value){
       if(!reciteRow) return;
       const ans = Object.assign({}, reciteRow.answers || {});
+      if(ans[i] !== undefined) return;
       ans[i] = value;
       reciteRow.answers = ans;
       const total = (reciteRow.questions || []).length;
       const patch = {answers: ans};
       if(Object.keys(ans).length >= total && !reciteRow.completed_at) patch.completed_at = new Date().toISOString();
+      renderRecite();
       try {
-        await sb('practice_daily', {method:'PATCH', query:'id=eq.'+reciteRow.id, body:patch, prefer:'return:minimal'});
+        await sb('practice_daily', {method:'PATCH', query:'id=eq.'+reciteRow.id, body:patch, prefer:'return=minimal'});
         Object.assign(reciteRow, patch); renderRecite();
         if(patch.completed_at) toast('今日生物背诵打卡完成');
       } catch(e){ toast('保存失败：' + e.message); }
+    }
+
+    function submitReciteFill(i){
+      const el = document.getElementById('reciteInput' + i);
+      const v = el ? el.value.trim() : '';
+      if(!v){ toast('请先填写答案'); return; }
+      chooseRecite(i, v);
     }
 
     // ---------- 英语单词 ----------
