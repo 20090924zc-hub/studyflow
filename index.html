@@ -209,6 +209,8 @@
       <nav class="nav">
         <button class="active" data-view="home"><span class="nav-icon">⌂</span><span class="nav-label">学习总览</span></button>
         <button data-view="teacher" id="teacherNav" style="display:none"><span class="nav-icon">教</span><span class="nav-label">教师工作台</span></button>
+        <button data-view="teacherPapers" id="teacherPapersNav" style="display:none"><span class="nav-icon">卷</span><span class="nav-label">试卷库</span></button>
+        <button data-view="teacherStudents" id="teacherStudentsNav" style="display:none"><span class="nav-icon">学</span><span class="nav-label">查看学生情况</span></button>
         <button data-view="today"><span class="nav-icon">✓</span><span class="nav-label">今日任务</span></button>
         <button data-view="chinese"><span class="nav-icon">文</span><span class="nav-label">语文作文</span></button>
         <button data-view="vocab"><span class="nav-icon">Aa</span><span class="nav-label">英语词汇</span></button>
@@ -237,7 +239,11 @@
           <div class="tool-row"><button class="tool" onclick="openModal('essayModal')"><span>✎</span><b>提交议论文</b><span>AI批改后进入历史记录</span></button><button class="tool" onclick="openModal('importModal')"><span>⇧</span><b>导入作业或试卷</b><span>数学、物理、化学、生物</span></button><button class="tool" onclick="switchView('vocab')"><span>Aa</span><b>开始背单词</b><span>新词与到期复习</span></button><button class="tool" onclick="switchView('errors')"><span>△</span><b>复习我的错题</b><span>查看解析与变式任务</span></button></div>
         </section>
 
-        <section id="teacher" class="view"><div class="page-head"><div><h1>教师工作台</h1><p id="teacherIdentity">教师端</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="openModal('teacherFileModal')">上传文件解析</button><button class="primary" onclick="openModal('questionModal')">＋ 新增题目</button><button class="ghost" onclick="logout()">退出教师账号</button></div></div><div class="section-title"><h3 id="teacherSubjectPaperTitle">本学科试卷库 / 题目</h3></div><div id="teacherPaperList" class="grid" style="gap:12px;margin-bottom:18px"></div><div class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">给学生布置任务</h3><div class="form-row"><label class="form-label">学生<select id="teacherStudentSelect"></select></label><label class="form-label">任务名称<input id="teacherTaskTitle" placeholder="例如：高三化学一诊错题训练" /></label></div><label class="form-label">说明<textarea id="teacherTaskInstruction" rows="3" placeholder="完成要求、截止时间等"></textarea></label><div id="teacherQuestionList" style="margin-top:12px"></div><div class="modal-actions"><button class="primary" onclick="assignTeacherTask()">布置任务</button></div></div><div class="section-title"><h3>已布置任务</h3></div><div id="teacherTaskList" class="grid" style="gap:12px"></div><div class="section-title"><h3>学生完成的本学科作业</h3></div><div id="teacherWorkList" class="grid" style="gap:12px"></div></section>
+        <section id="teacher" class="view"><div class="page-head"><div><h1>教师工作台</h1><p id="teacherIdentity">教师端</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="openModal('teacherFileModal')">上传文件解析</button><button class="primary" onclick="openModal('questionModal')">＋ 新增题目</button><button class="ghost" onclick="logout()">退出教师账号</button></div></div><div class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">给学生布置任务</h3><div class="form-row"><label class="form-label">学生<select id="teacherStudentSelect"></select></label><label class="form-label">任务名称<input id="teacherTaskTitle" placeholder="例如：高三化学一诊错题训练" /></label></div><label class="form-label">说明<textarea id="teacherTaskInstruction" rows="3" placeholder="完成要求、截止时间等"></textarea></label><div id="teacherQuestionList" style="margin-top:12px"></div><div class="modal-actions"><button class="primary" onclick="assignTeacherTask()">布置任务</button></div></div><div class="section-title"><h3>已布置任务</h3></div><div id="teacherTaskList" class="grid" style="gap:12px"></div></section>
+
+        <section id="teacherPapers" class="view"><div class="page-head"><div><h1>试卷库</h1><p>按任教学科显示，可在每套试卷下上传图片拆题、逐题布置。</p></div></div><div class="section-title"><h3 id="teacherSubjectPaperTitle">本学科试卷库</h3></div><div id="teacherPaperList" class="grid" style="gap:12px"></div></section>
+
+        <section id="teacherStudents" class="view"><div class="page-head"><div><h1>查看学生情况</h1><p>学生名单、已完成的本学科作业与 AI 批改结果。</p></div></div><div class="section-title"><h3>学生名单</h3></div><div id="teacherStudentList" class="grid" style="gap:12px"></div><div class="section-title"><h3>学生完成的本学科作业</h3></div><div id="teacherWorkList" class="grid" style="gap:12px"></div></section>
 
         <section id="today" class="view"><div class="page-head"><div><h1>今日任务</h1><p id="taskSubtitle">根据你的重点科目安排，完成后会计入学习记录。</p></div><button class="primary" onclick="openModal('taskModal')">＋ 添加任务</button></div><div id="assignedTasksCard" class="card" style="padding:20px;margin-bottom:16px"><h3 style="margin-top:0">教师布置的任务</h3><div id="assignedTaskList"></div></div><div class="today-layout"><div class="card task-list"><div id="taskList"></div></div><div class="card focus-card"><h3>今日学习建议</h3><div class="focus-main"><span>重点突破</span><strong>化学 · 生物</strong><p>优先完成每日练习，再安排错题复习。</p></div><div class="focus-list"><div class="focus-item"><i class="tiny-dot"></i>化学常识题与实验操作题</div><div class="focus-item"><i class="tiny-dot"></i>生物知识点主动回忆</div><div class="focus-item"><i class="tiny-dot"></i>英语复习到期词汇</div><div class="focus-item"><i class="tiny-dot"></i>数学、物理导入作业后整理错题</div></div></div></div></section>
 
@@ -422,12 +428,14 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
 
     function applyRoleUI(){
       const isTeacher = accountRole === 'teacher';
+      const teacherViews = ['teacher','teacherPapers','teacherStudents'];
       document.querySelectorAll('.nav button').forEach(btn => {
-        const isTeacherButton = btn.dataset.view === 'teacher';
+        const isTeacherButton = teacherViews.includes(btn.dataset.view);
         btn.style.display = isTeacher ? (isTeacherButton ? '' : 'none') : (isTeacherButton ? 'none' : '');
       });
       document.querySelectorAll('.view').forEach(view => {
-        view.style.display = isTeacher ? (view.id === 'teacher' ? 'block' : 'none') : (view.id === 'teacher' ? 'none' : '');
+        const isT = teacherViews.includes(view.id);
+        view.style.display = isTeacher ? (isT ? 'block' : 'none') : (isT ? 'none' : '');
       });
       const quick=document.getElementById('topQuick'), settings=document.getElementById('topSettings');
       if(quick) quick.style.display = isTeacher ? 'none' : '';
@@ -492,11 +500,12 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
     }
 
     function switchView(id) {
-      if(accountRole === 'teacher' && id !== 'teacher'){ return; }
-      if(accountRole === 'student' && id === 'teacher'){ return; }
+      const teacherViews = ['teacher','teacherPapers','teacherStudents'];
+      if(accountRole === 'teacher' && !teacherViews.includes(id)){ return; }
+      if(accountRole === 'student' && teacherViews.includes(id)){ return; }
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
       document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === id));
-      const titles = {home:'学习总览',today:'今日任务',chinese:'语文作文',vocab:'英语词汇',chem:'化学每日练习',bio:'生物每日练习',math:'数学每日一题',physics:'物理每日一题',banks:'公共题库',errors:'我的错题',stats:'学习统计',settings:'设置'};
+      const titles = {home:'学习总览',today:'今日任务',chinese:'语文作文',vocab:'英语词汇',chem:'化学每日练习',bio:'生物每日练习',math:'数学每日一题',physics:'物理每日一题',banks:'公共题库',errors:'我的错题',stats:'学习统计',settings:'设置',teacher:'教师工作台',teacherPapers:'试卷库',teacherStudents:'查看学生情况'};
       document.getElementById('pageTitle').textContent = titles[id];
       if(id === 'chem') ensurePracticeView('化学', 'chem');
       if(id === 'bio') ensurePracticeView('生物', 'bio');
@@ -1298,7 +1307,7 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
         teacherWork=await sb('assignments',{query:'select=*&order=created_at.desc'}).catch(()=>[]);
         const select=document.getElementById('teacherStudentSelect');
         select.innerHTML=teacherStudents.length?teacherStudents.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.student_id)}</option>`).join(''):'<option value="">暂无学生</option>';
-        renderTeacherQuestions(); renderTeacherPaperList(); renderTeacherTasks(); renderTeacherWork();
+        renderTeacherQuestions(); renderTeacherPaperList(); renderTeacherTasks(); renderTeacherWork(); renderTeacherStudents();
       } catch(e){ toast('教师数据读取失败：'+e.message); }
     }
 
@@ -1376,6 +1385,12 @@ D. ..."></textarea></label><label class="form-label" style="display:block;margin
       const el=document.getElementById('teacherTaskList');
       if(!teacherTasks.length){el.innerHTML='<div class="card" style="padding:22px;color:var(--muted);font-size:13px">还没有布置任务。</div>';return;}
       el.innerHTML=teacherTasks.filter(t=>t.subject===currentTeacherSubject).map(t=>{const st=teacherStudents.find(x=>x.id===t.student_id);const subs=teacherSubmissions.filter(x=>String(x.task_id)===String(t.id));return `<div class="card" style="padding:18px"><b>${esc(t.title)}</b><div style="color:var(--muted);font-size:12px;margin-top:6px">学生：${esc(st?st.name:t.student_id)} · 科目：${esc(t.subject)} · 状态：${esc(t.status)}</div><p style="font-size:13px;line-height:1.6">${esc(t.instruction||'')}</p><div style="font-size:13px"><b>学生提交与 AI 批改</b>${subs.length?subs.map(x=>`<details style="margin-top:8px"><summary style="cursor:pointer">${esc(x.status)} · ${x.score==null?'未评分':esc(x.score)+' 分'} · ${esc(x.submitted_at||'')}</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(x.ai_result||{},null,2))}</pre></details>`).join(''):'<div style="color:var(--muted);margin-top:6px">暂无提交</div>'}</div></div>`}).join('')||'<div class="card" style="padding:22px;color:var(--muted);font-size:13px">本学科还没有布置任务。</div>';
+    }
+
+    function renderTeacherStudents(){
+      const el=document.getElementById('teacherStudentList'); if(!el) return;
+      if(!teacherStudents.length){ el.innerHTML='<div class="card" style="padding:16px;color:var(--muted);font-size:13px">还没有学生注册。</div>'; return; }
+      el.innerHTML=teacherStudents.map(x=>`<div class="card" style="padding:14px"><b>${esc(x.name)}</b>　<span class="pill">学号 ${esc(x.student_id)}</span></div>`).join('');
     }
 
     function renderTeacherWork(){
