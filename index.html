@@ -634,7 +634,7 @@
           }
           return `<button style="${style}" ${isDone ? 'disabled' : ''} onclick="choosePracticeOption('${subject}',${i},'${letter}')">${esc(text)}</button>`;
         }).join('');
-        const result = isDone ? `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案 ' + q.answer}</b><br>${esc(q.explanation || '')}<br><span style="color:var(--muted);font-size:12px">${(q.tags || []).join(' · ')}</span></div>` : '';
+        const result = isDone ? `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案 ' + q.answer}</b><br>${esc(q.explanation || '')}<br><span style="color:var(--muted);font-size:12px">来源：${esc(q.source || 'AI生成')}　${(q.tags || []).join(' · ')}</span></div>` : '';
         return `<div class="card" style="padding:20px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span class="task-tag">${esc(q.category || '')}</span><span style="color:var(--muted);font-size:12px">第 ${i+1} 题</span></div><div style="font-weight:700;font-size:14px;line-height:1.7;margin-bottom:6px">${esc(q.question)}</div>${opts}${result}</div>`;
       }).join('');
     }
@@ -736,7 +736,7 @@
             answerArea = `<div style="display:flex;gap:8px;margin-top:12px"><button class="know" style="flex:1;padding:10px;border-radius:12px;font-weight:700" onclick="chooseRecite(${i},'对')">对</button><button class="again" style="flex:1;padding:10px;border-radius:12px;font-weight:700" onclick="chooseRecite(${i},'错')">错</button></div>`;
           }
         } else {
-          answerArea = `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案：' + esc(it.answer)}</b><br>${esc(it.explanation || '')}<br><span style="color:var(--muted);font-size:12px">${(it.tags || []).join(' · ')}</span></div>`;
+          answerArea = `<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:${correct ? '#eef8f2' : '#fff6f0'};font-size:13px;line-height:1.7"><b style="color:${correct ? 'var(--green)' : '#d75e47'}">${correct ? '回答正确' : '回答错误，正确答案：' + esc(it.answer)}</b><br>${esc(it.explanation || '')}<br><span style="color:var(--muted);font-size:12px">来源：${esc(it.source || 'AI生成')}　${(it.tags || []).join(' · ')}</span></div>`;
         }
         return `<div class="card" style="padding:20px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px"><span class="task-tag">${esc(type)} · ${esc(it.topic || '知识点')}</span><span style="color:var(--muted);font-size:12px">第 ${i+1} 题</span></div><div style="font-weight:700;font-size:14px;line-height:1.7">${esc(it.statement || '')}</div>${answerArea}</div>`;
       }).join('');
@@ -992,7 +992,7 @@
         let variantHtml = '';
         if(v && v.loading) variantHtml = '<div style="margin-top:10px;color:var(--muted);font-size:12px">正在生成变式题…</div>';
         else if(v && v.error) variantHtml = '<div style="margin-top:10px;color:#d75e47;font-size:12px">' + esc(v.error) + '</div>';
-        else if(v) variantHtml = `<div style="margin-top:10px;padding:12px 14px;background:#f1f7f4;border-radius:12px;font-size:13px;line-height:1.7"><b>变式题</b><br>${esc(v.question)}<br><span style="color:var(--muted)">答案：${esc(v.answer || '')}</span><br>${esc(v.explanation || '')}</div>`;
+        else if(v) variantHtml = `<div style="margin-top:10px;padding:12px 14px;background:#f1f7f4;border-radius:12px;font-size:13px;line-height:1.7"><b>变式题</b><br>${esc(v.question)}<br><span style="color:var(--muted)">答案：${esc(v.answer || '')}</span><br>${esc(v.explanation || '')}<br><span style="color:var(--muted);font-size:12px">来源：${esc(v.source || 'AI生成')}</span></div>`;
         const analysis = e.analysis ? `<details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--accent);font-size:12px;font-weight:700">查看解析</summary><div style="margin-top:8px;color:var(--muted);font-size:13px;line-height:1.7">${esc(e.analysis)}</div></details>` : '';
         return `<div class="card error-card"><h3>${esc(e.subject)} · ${esc(e.title)}</h3><p>${esc(e.content || '')}</p>${analysis}<div class="error-meta">${(e.tags||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="pill">错误 ${e.wrong_count||1} 次</span>${e.next_review ? `<span class="pill">复习：${esc(e.next_review)}</span>` : '<span class="pill">待复习</span>'}</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="ghost" onclick="markErrorReviewed(${e.id})">已复习</button><button class="ghost" onclick="requestVariant(${e.id})">变式题</button><button class="ghost" onclick="deleteError(${e.id})">删除</button></div>${variantHtml}</div>`;
       }).join('');
