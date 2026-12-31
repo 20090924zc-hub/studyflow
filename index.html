@@ -224,7 +224,7 @@
         <section id="home" class="view active">
           <div class="hero"><div><h1 id="greeting">晚上好，主人</h1><p>把今天该做的事情完成，进步就会留下痕迹。</p></div><div class="hero-right"><div class="streak"><strong id="streakNum">0</strong><span>天连续学习</span></div><button class="primary" onclick="switchView('today')">开始今日任务 →</button></div></div>
           <div class="section-title"><h3>学习概况</h3><a onclick="switchView('stats')">查看完整统计</a></div>
-          <div class="grid stats-grid"><div class="stat-card"><p>今日完成度</p><div class="stat-row"><strong id="completionStat">0%</strong><span class="trend">持续积累</span></div></div><div class="stat-card"><p>待复习单词</p><div class="stat-row"><strong id="reviewStat">0</strong><span class="trend">按记忆曲线</span></div></div><div class="stat-card"><p>我的错题</p><div class="stat-row"><strong id="errorStat">3</strong><span class="trend">可安排复习</span></div></div><div class="stat-card"><p>累计学习时长</p><div class="stat-row"><strong>12.6<span style="font-size:14px">h</span></strong><span class="trend">本周 +2.4h</span></div></div></div>
+          <div class="grid stats-grid"><div class="stat-card"><p>今日完成度</p><div class="stat-row"><strong id="completionStat">0%</strong><span class="trend">持续积累</span></div></div><div class="stat-card"><p>待复习单词</p><div class="stat-row"><strong id="reviewStat">0</strong><span class="trend">按记忆曲线</span></div></div><div class="stat-card"><p>我的错题</p><div class="stat-row"><strong id="errorStat">3</strong><span class="trend">可安排复习</span></div></div><div class="stat-card"><p>累计完成任务</p><div class="stat-row"><strong id="totalDone">0</strong><span class="trend">全部任务</span></div></div></div>
           <div class="section-title"><h3>六科进度</h3><a onclick="switchView('today')">调整今日任务</a></div>
           <div class="grid subject-grid" id="subjectGrid"></div>
           <div class="section-title"><h3>快速入口</h3></div>
@@ -245,9 +245,9 @@
 
         <section id="errors" class="view"><div class="page-head"><div><h1>我的错题库</h1><p>只保存当前账号的错题、答案、解析和复习记录。</p></div><button class="primary" onclick="openModal('importModal')">＋ 导入错题</button></div><div class="filter-row" id="errorFilterRow" style="margin-bottom:18px"></div><div class="grid error-grid" id="errorGrid"><div class="card error-card"><h3>化学 · 实验操作判断</h3><p>错误记录：容量瓶不能用于溶解固体，也不能用作反应容器。需要区分定容、配制和转移操作。</p><div class="error-meta"><span class="pill">实验基础</span><span class="pill">错误 2 次</span><span class="pill">待复习</span></div></div><div class="card error-card"><h3>化学 · 氧化还原反应</h3><p>AI解析将在导入题目和答案后生成。可继续加入变式题，测试是否真正掌握。</p><div class="error-meta"><span class="pill">反应原理</span><span class="pill">错误 1 次</span><span class="pill">安排变式</span></div></div><div class="card error-card"><h3>数学 · 函数综合</h3><p>本题来自个人导入作业。完成后可补充你的解题过程，让后续复习针对具体失分原因。</p><div class="error-meta"><span class="pill">函数</span><span class="pill">未复习</span><span class="pill">个人资料</span></div></div></div></section>
 
-        <section id="stats" class="view"><div class="page-head"><div><h1>学习统计</h1><p>用记录判断哪里需要增加时间，哪里已经逐渐稳定。</p></div><button class="ghost" onclick="toast('统计数据已刷新')">刷新数据</button></div><div class="grid stats-grid"><div class="stat-card"><p>本周学习天数</p><div class="stat-row"><strong>6</strong><span class="trend">目标 7 天</span></div></div><div class="stat-card"><p>本周完成任务</p><div class="stat-row"><strong id="weekDone">18</strong><span class="trend">较上周 +4</span></div></div><div class="stat-card"><p>化学正确率</p><div class="stat-row"><strong>68<span style="font-size:14px">%</span></strong><span class="trend">重点提升</span></div></div><div class="stat-card"><p>词汇记忆保持率</p><div class="stat-row"><strong>82<span style="font-size:14px">%</span></strong><span class="trend">稳定上升</span></div></div></div><div class="card" style="padding:23px;margin-top:18px"><h3 style="margin:0 0 18px">六科投入与完成情况</h3><div id="statBars"></div></div></section>
+        <section id="stats" class="view"><div class="page-head"><div><h1>学习统计</h1><p>用记录判断哪里需要增加时间，哪里已经逐渐稳定。</p></div><button class="ghost" onclick="renderStats();renderSubjects();toast('统计数据已刷新')">刷新数据</button></div><div class="grid stats-grid"><div class="stat-card"><p>本周学习天数</p><div class="stat-row"><strong id="statDays">0</strong><span class="trend">目标 7 天</span></div></div><div class="stat-card"><p>本周完成任务</p><div class="stat-row"><strong id="weekDone">0</strong><span class="trend" id="weekDoneTrend">—</span></div></div><div class="stat-card"><p>化学正确率</p><div class="stat-row"><strong id="chemAcc">—</strong><span class="trend">来自化学练习</span></div></div><div class="stat-card"><p>词汇掌握率</p><div class="stat-row"><strong id="wordKeep">—</strong><span class="trend">已掌握 / 全部</span></div></div></div><div class="card" style="padding:23px;margin-top:18px"><h3 style="margin:0 0 18px">六科任务完成情况</h3><div id="statBars"></div></div></section>
 
-        <section id="settings" class="view"><div class="page-head"><div><h1>设置</h1><p>以后可以在这里持续修改课程、任务、算法和接口。</p></div></div><div class="settings-grid"><div class="card settings-card"><h3>学习计划</h3><div class="setting"><div><b>每日化学练习</b><br><span>每天 <b id="chemCountText">5</b> 题 · 进入页面时自动出题打卡</span></div><button class="ghost" onclick="openModal('chemSettingModal')">修改</button></div><div class="setting"><div><b>每日生物练习</b><br><span>每天 <b id="bioCountText">5</b> 题 · 进入页面时自动出题打卡</span></div><button class="ghost" onclick="openModal('bioSettingModal')">修改</button></div><div class="setting"><div><b>每日生物知识点</b><br><span>练习题之外加入背诵检测</span></div><div class="toggle on" onclick="toggleSetting(this)"><i></i></div></div><div class="setting"><div><b>英语每日新词数</b><br><span>当前设置为 2 个</span></div><button class="ghost" onclick="openModal('wordSettingModal')">修改</button></div></div><div class="card settings-card"><h3>AI 与数据接口</h3><div class="setting"><div><b>AI 作文批改</b><br><span>接入模型后自动给分、建议和历史对比</span></div><span class="status warn">待接入</span></div><div class="setting"><div><b>题目图片 OCR</b><br><span>导入作业图片后识别题目与答案</span></div><span class="status warn">待接入</span></div><div class="setting"><div><b>云端账号同步</b><br><span>多人登录和个人数据隔离</span></div><span class="status warn">待接入</span></div></div><div class="card settings-card"><h3>账号与数据</h3><div class="setting"><div><b>当前账号</b><br><span id="settingsUser">主人 · 本地原型账号</span></div><button class="ghost" onclick="logout()">退出登录</button></div><div class="setting"><div><b>导出个人数据</b><br><span>错题、单词、任务记录可以导出备份</span></div><button class="ghost" onclick="exportData()">导出 JSON</button></div></div><div class="card settings-card"><h3>功能路线</h3><div class="setting"><div><b>第一阶段</b><br><span>任务、单词、题库、错题和本地记录</span></div><span class="status">已完成原型</span></div><div class="setting"><div><b>第二阶段</b><br><span>AI作文批改、作业识别、详细解析</span></div><span class="status warn">待接入接口</span></div><div class="setting"><div><b>第三阶段</b><br><span>数据库、多人账号、权限和公共题库协作</span></div><span class="status warn">待开发</span></div></div></div></section>
+        <section id="settings" class="view"><div class="page-head"><div><h1>设置</h1><p>以后可以在这里持续修改课程、任务、算法和接口。</p></div></div><div class="settings-grid"><div class="card settings-card"><h3>学习计划</h3><div class="setting"><div><b>每日化学练习</b><br><span>每天 <b id="chemCountText">5</b> 题 · 进入页面时自动出题打卡</span></div><div style="display:flex;gap:8px;align-items:center"><div class="toggle on" id="toggleChem" onclick="togglePlan('chem')"><i></i></div><button class="ghost" onclick="openModal('chemSettingModal')">修改</button></div></div><div class="setting"><div><b>每日生物练习</b><br><span>每天 <b id="bioCountText">5</b> 题 · 进入页面时自动出题打卡</span></div><div style="display:flex;gap:8px;align-items:center"><div class="toggle on" id="toggleBio" onclick="togglePlan('bio')"><i></i></div><button class="ghost" onclick="openModal('bioSettingModal')">修改</button></div></div><div class="setting"><div><b>每日生物知识点</b><br><span>练习题之外加入背诵检测</span></div><div class="toggle on" id="toggleRecite" onclick="togglePlan('recite')"><i></i></div></div><div class="setting"><div><b>英语每日新词数</b><br><span>当前设置为 2 个</span></div><button class="ghost" onclick="openModal('wordSettingModal')">修改</button></div></div><div class="card settings-card"><h3>AI 与数据接口</h3><div class="setting"><div><b>AI 作文批改</b><br><span>自动给分、建议和历史对比</span></div><span class="status">已接入</span></div><div class="setting"><div><b>题目图片 OCR</b><br><span>导入作业图片后识别题目</span></div><span class="status">已接入</span></div><div class="setting"><div><b>云端账号同步</b><br><span>多人登录和个人数据隔离</span></div><span class="status">已接入</span></div></div><div class="card settings-card"><h3>账号与数据</h3><div class="setting"><div><b>当前账号</b><br><span id="settingsUser">主人 · 本地原型账号</span></div><button class="ghost" onclick="logout()">退出登录</button></div><div class="setting"><div><b>导出个人数据</b><br><span>错题、单词、任务记录可以导出备份</span></div><button class="ghost" onclick="exportData()">导出 JSON</button></div></div><div class="card settings-card"><h3>功能路线</h3><div class="setting"><div><b>第一阶段</b><br><span>任务、单词、题库、错题</span></div><span class="status">已完成</span></div><div class="setting"><div><b>第二阶段</b><br><span>AI作文批改、作业识别、详细解析、变式题</span></div><span class="status">已完成</span></div><div class="setting"><div><b>第三阶段</b><br><span>数据库、多人账号、权限和公共题库协作</span></div><span class="status">已完成</span></div></div></div></section>
       </div>
     </main>
   </div>
@@ -262,7 +262,7 @@
   <div id="taskModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>添加今日任务</h3><button class="icon-btn" onclick="closeModal('taskModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="newTaskSubject"><option>化学</option><option>生物</option><option>英语</option><option>数学</option><option>物理</option><option>语文</option></select></label><label class="form-label">预计用时<input id="newTaskTime" placeholder="例如 25 分钟" value="20 分钟" /></label></div><label class="form-label">任务名称<input id="newTaskName" placeholder="例如：完成化学实验操作专项" /></label><div class="modal-actions"><button class="ghost" onclick="closeModal('taskModal')">取消</button><button class="primary" onclick="addTask()">加入今日任务</button></div></div></div>
   <div id="paperModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>收录试卷</h3><button class="icon-btn" onclick="closeModal('paperModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="paperSubjectIn"><option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">年份<input id="paperYearIn" type="number" placeholder="2026" /></label></div><div class="form-row"><label class="form-label">类型<select id="paperTypeIn"><option>高考真题</option><option>模拟</option><option>期末</option><option>期中</option><option>月考</option><option>诊断</option><option>专项</option></select></label><label class="form-label">年级<select id="paperGradeIn"><option>高一</option><option>高二</option><option>高三</option><option>全部</option></select></label></div><label class="form-label">地区<input id="paperRegion" placeholder="例如：成都" /></label><label class="form-label" style="display:block;margin-top:12px">试卷名称<input id="paperTitle" placeholder="例如：2026 成都一诊 化学" /></label><label class="form-label" style="display:block;margin-top:12px">说明<textarea id="paperDesc" rows="3" placeholder="考试范围、题型、来源等"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('paperModal')">取消</button><button class="primary" onclick="submitPaper()">收录到试卷库</button></div></div></div>
   <div id="bankModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>收录公共资料</h3><button class="icon-btn" onclick="closeModal('bankModal')">×</button></div><p style="color:var(--muted);font-size:13px;margin-top:0">公共资料会对所有账号可见。个人作业请使用“导入作业或试卷”。</p><div class="form-row"><label class="form-label">科目<select id="bankSubject"><option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">类型<select id="bankKind"><option>作文题库</option><option>试卷</option><option>专项训练</option><option>知识点</option><option>英语表达</option></select></label></div><label class="form-label">资料名称<input id="bankTitle" placeholder="例如：2026 成都一诊化学试卷" /></label><label class="form-label" style="display:block;margin-top:12px">资料说明<textarea id="bankDesc" rows="4" placeholder="考试地区、年份、适用年级、题目范围等"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('bankModal')">取消</button><button class="primary" onclick="submitBank()">提交收录</button></div></div></div>
-  <div id="wordSettingModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>英语学习设置</h3><button class="icon-btn" onclick="closeModal('wordSettingModal')">×</button></div><label class="form-label">每日新词数<input id="dailyNewWordsInput" value="2" type="number" min="1" max="30" /></label><label class="form-label" style="display:block;margin-top:12px">目标记忆保持率<select><option>90%</option><option>85%</option><option>95%</option></select></label><div class="modal-actions"><button class="ghost" onclick="closeModal('wordSettingModal')">取消</button><button class="primary" onclick="saveWordSettings()">保存</button></div></div></div>
+  <div id="wordSettingModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>英语学习设置</h3><button class="icon-btn" onclick="closeModal('wordSettingModal')">×</button></div><label class="form-label">每日新词数<input id="dailyNewWordsInput" value="2" type="number" min="1" max="30" /></label><label class="form-label" style="display:block;margin-top:12px">目标记忆保持率<select id="wordKeepRate"><option value="90">90%</option><option value="85">85%</option><option value="95">95%</option></select></label><div class="modal-actions"><button class="ghost" onclick="closeModal('wordSettingModal')">取消</button><button class="primary" onclick="saveWordSettings()">保存</button></div></div></div>
   <div id="quickModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>快速记录</h3><button class="icon-btn" onclick="closeModal('quickModal')">×</button></div><div class="tool-row"><button class="tool" onclick="closeModal('quickModal');openModal('essayModal')"><b>提交作文</b><span>进入 AI 批改流程</span></button><button class="tool" onclick="closeModal('quickModal');openModal('importModal')"><b>导入资料</b><span>保存个人作业或试卷</span></button><button class="tool" onclick="closeModal('quickModal');openModal('wordModal')"><b>导入单词</b><span>开始记忆曲线复习</span></button></div></div></div>
   <div class="toast" id="toast"></div>
 
@@ -275,6 +275,7 @@
     let dailyNewWords = 2;
     let prompts = [], promptFilter = '全部';
     let papers = [];
+    let practiceRows = [];
     let currentWordIndex = 0, reviewedToday = 0;
 
     const subjects = [
@@ -387,9 +388,10 @@
         sb('public_banks', {query:'select=*&order=created_at.desc'}),
         sb('english_expressions', {query:'select=*&order=created_at.desc'}).catch(() => []),
         sb('essay_prompts', {query:'select=*&order=created_at.desc'}).catch(() => []),
-        sb('papers', {query:'select=*&order=created_at.desc'}).catch(() => [])
+        sb('papers', {query:'select=*&order=created_at.desc'}).catch(() => []),
+        sb('practice_daily', {query:'select=*&order=practice_date.desc'}).catch(() => [])
       ]);
-      tasks = results[0] || []; words = results[1] || []; essays = results[2] || []; errors = results[3] || []; banks = results[4] || []; expressions = results[5] || []; prompts = results[6] || []; papers = results[7] || [];
+      tasks = results[0] || []; words = results[1] || []; essays = results[2] || []; errors = results[3] || []; banks = results[4] || []; expressions = results[5] || []; prompts = results[6] || []; papers = results[7] || []; practiceRows = results[8] || [];
       dailyNewWords = Number((profile.settings || {}).daily_new_words || 2);
       await prepareTodayNewWords();
     }
@@ -401,6 +403,7 @@
       document.getElementById('avatar').textContent = name.slice(0,1);
       document.getElementById('settingsUser').textContent = name + ' · ' + (session.user.email || '');
       document.getElementById('todayDate').textContent = formatDate();
+      syncPlanToggles();
       document.getElementById('chemCountText').textContent = pCount('化学');
       document.getElementById('bioCountText').textContent = pCount('生物');
       renderSubjects(); renderTasks(); updateWordStats(); showCurrentWord(); renderStats(); renderBanks(); renderErrors(); renderExpressions(); renderPrompts(); renderEssayHistory(); renderPapers();
@@ -411,14 +414,30 @@
       document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === id));
       const titles = {home:'学习总览',today:'今日任务',chinese:'语文作文',vocab:'英语词汇',chem:'化学每日练习',bio:'生物每日练习',banks:'公共题库',errors:'我的错题',stats:'学习统计',settings:'设置'};
       document.getElementById('pageTitle').textContent = titles[id];
-      if(id === 'chem' && !practiceState['化学'].data && !practiceState['化学'].loading){ syncPracticeControls('化学'); loadPractice('化学'); }
-      if(id === 'bio' && !practiceState['生物'].data && !practiceState['生物'].loading){ syncPracticeControls('生物'); loadPractice('生物'); }
+      if(id === 'chem') ensurePracticeView('化学', 'chem');
+      if(id === 'bio') ensurePracticeView('生物', 'bio');
       window.scrollTo({top:0,behavior:'smooth'});
     }
     document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 
     function renderSubjects() {
+      subjects.forEach(s => {
+        const list = tasks.filter(t => t.subject === s.name);
+        const done = list.filter(t => t.done).length;
+        s.progress = list.length ? Math.round(done / list.length * 100) : 0;
+      });
       document.getElementById('subjectGrid').innerHTML = subjects.map(s => `<div class="card subject-card" style="--subject:${s.color}"><div class="subject-head"><div class="subject-name"><span class="subject-dot" style="background:${s.color}22;color:${s.color}">${s.icon}</span>${s.name}</div><small>${s.progress}%</small></div><div class="desc">${s.desc}</div><div class="progress"><i style="width:${s.progress}%"></i></div><div class="subject-foot"><span>${s.name==='化学'||s.name==='生物'?'每日任务已开启':'按需安排'}</span><span>查看 →</span></div></div>`).join('');
+    }
+
+    function computeStreak(){
+      const set = new Set();
+      practiceRows.forEach(r => { if(r.completed_at) set.add(String(r.completed_at).slice(0,10)); });
+      tasks.forEach(t => { if(t.done && t.task_date) set.add(String(t.task_date).slice(0,10)); });
+      let streak = 0;
+      const d = new Date();
+      if(!set.has(d.toISOString().slice(0,10))) d.setDate(d.getDate()-1);
+      while(set.has(d.toISOString().slice(0,10))){ streak++; d.setDate(d.getDate()-1); }
+      return streak;
     }
 
     // ---------- 今日任务 ----------
@@ -433,8 +452,7 @@
       const pct = tasks.length ? Math.round(done/tasks.length*100) : 0;
       document.getElementById('completionStat').textContent = pct + '%';
       document.getElementById('taskSubtitle').textContent = `已完成 ${done} / ${tasks.length} 项。完成后会计入学习记录。`;
-      const streak = parseFloat(document.getElementById('streakNum').textContent) || 0;
-      if(done > 0 && streak === 0) document.getElementById('streakNum').textContent = '1';
+      document.getElementById('streakNum').textContent = computeStreak();
     }
 
     async function toggleTask(i) {
@@ -536,6 +554,18 @@
     function pDom(subject){
       const p = subject === '化学' ? 'chem' : 'bio';
       return {chapter:p+'Chapter', count:p+'CountNow', questions:p+'Questions', note:p+'ProgressNote'};
+    }
+    function ensurePracticeView(subject, name){
+      const st = practiceState[subject];
+      if(st.data || st.loading) return;
+      syncPracticeControls(subject);
+      if(!planEnabled(name)){
+        const d = pDom(subject);
+        document.getElementById(d.note).textContent = '每日练习已在设置中关闭，可点「开始练习」手动出题。';
+        document.getElementById(d.questions).innerHTML = '';
+        return;
+      }
+      loadPractice(subject);
     }
     function pCount(subject){
       const key = subject === '化学' ? 'chem_daily_count' : 'bio_daily_count';
@@ -827,7 +857,9 @@
       else if(rating === 'hard'){ state = 'learning'; dueMs = Date.now() + 2*day; }
       else {
         state = reviews >= 4 ? 'mastered' : 'learning';
-        dueMs = Date.now() + (reviews === 1 ? day : reviews === 2 ? 3*day : reviews === 3 ? 7*day : 21*day);
+        const keep = Number((profile.settings || {}).keep_rate || 90);
+        const mult = keep >= 95 ? 0.8 : keep <= 85 ? 1.2 : 1;
+        dueMs = Date.now() + Math.round((reviews === 1 ? day : reviews === 2 ? 3*day : reviews === 3 ? 7*day : 21*day) * mult);
       }
       const patch = {state, reviews, due: new Date(dueMs).toISOString()};
       try { await sb('words', {method:'PATCH', query:'id=eq.'+w.id, body:patch, prefer:'return=minimal'}); Object.assign(w, patch); }
@@ -857,8 +889,9 @@
 
     async function saveWordSettings(){
       const value=Math.max(1,Math.min(30,Number(document.getElementById('dailyNewWordsInput').value)||2));
+      const keep=Number(document.getElementById('wordKeepRate').value)||90;
       dailyNewWords=value;
-      const settings=Object.assign({},profile.settings||{},{daily_new_words:value});
+      const settings=Object.assign({},profile.settings||{},{daily_new_words:value, keep_rate:keep});
       try{
         const rows=await sb('profiles',{method:'PATCH',query:'id=eq.'+session.user.id,body:{settings},prefer:'return=representation'});
         profile.settings=settings; await prepareTodayNewWords(); updateWordStats(); showCurrentWord(); closeModal('wordSettingModal'); toast('每日新词数已保存');
@@ -999,9 +1032,51 @@
     // ---------- 学习统计 ----------
     function renderStats() {
       const el = document.getElementById('statBars');
-      const vals = [{n:'语文',v:22,c:'#cf8a78'},{n:'数学',v:35,c:'#7399bd'},{n:'英语',v:58,c:'#8f84b6'},{n:'物理',v:30,c:'#6d9aaf'},{n:'化学',v:72,c:'#73a78e'},{n:'生物',v:64,c:'#d18c9b'}];
-      el.innerHTML = vals.map(x => `<div style="display:flex;align-items:center;gap:12px;margin:13px 0;font-size:13px"><span style="width:42px;color:var(--muted)">${x.n}</span><div class="progress" style="flex:1"><i style="width:${x.v}%;background:${x.c}"></i></div><b style="width:36px;text-align:right">${x.v}%</b></div>`).join('');
+      const colors = {'语文':'#cf8a78','数学':'#7399bd','英语':'#8f84b6','物理':'#6d9aaf','化学':'#73a78e','生物':'#d18c9b'};
+      el.innerHTML = subjects.map(x => {
+        const list = tasks.filter(t => t.subject === x.name);
+        const done = list.filter(t => t.done).length;
+        const v = list.length ? Math.round(done / list.length * 100) : 0;
+        return `<div style="display:flex;align-items:center;gap:12px;margin:13px 0;font-size:13px"><span style="width:42px;color:var(--muted)">${x.name}</span><div class="progress" style="flex:1"><i style="width:${v}%;background:${colors[x.name]}"></i></div><b style="width:52px;text-align:right">${done}/${list.length}</b></div>`;
+      }).join('');
+
+      const ws = new Date(); const day = (ws.getDay() + 6) % 7; ws.setDate(ws.getDate() - day); ws.setHours(0,0,0,0);
+      const wsStr = ws.toISOString().slice(0,10);
+      const weekTasks = tasks.filter(t => t.done && t.task_date && t.task_date >= wsStr);
+      document.getElementById('weekDone').textContent = weekTasks.length;
+      const days = new Set();
+      weekTasks.forEach(t => days.add(String(t.task_date).slice(0,10)));
+      practiceRows.forEach(r => { if(r.completed_at){ const d = String(r.completed_at).slice(0,10); if(d >= wsStr) days.add(d); } });
+      document.getElementById('statDays').textContent = days.size;
+
+      let chemTotal = 0, chemCorrect = 0;
+      practiceRows.filter(r => r.subject === '化学').forEach(r => {
+        const qs = r.questions || [], ans = r.answers || {};
+        Object.keys(ans).forEach(i => { const q = qs[i]; if(q && q.answer){ chemTotal++; if(ans[i] === q.answer) chemCorrect++; } });
+      });
+      document.getElementById('chemAcc').textContent = chemTotal ? Math.round(chemCorrect / chemTotal * 100) + '%' : '—';
+
+      const mastered = words.filter(w => w.state === 'mastered').length;
+      document.getElementById('wordKeep').textContent = words.length ? Math.round(mastered / words.length * 100) + '%' : '—';
+
+      const td = document.getElementById('totalDone'); if(td) td.textContent = tasks.filter(t => t.done).length;
       document.getElementById('errorStat').textContent = errors.length;
+    }
+
+    function planKey(name){ return name === 'chem' ? 'chem_daily_enabled' : name === 'bio' ? 'bio_daily_enabled' : 'bio_recite_enabled'; }
+    function planEnabled(name){ return (profile.settings || {})[planKey(name)] !== false; }
+
+    function syncPlanToggles(){
+      const map = {chem:'toggleChem', bio:'toggleBio', recite:'toggleRecite'};
+      Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.classList.toggle('on', planEnabled(k)); });
+    }
+
+    async function togglePlan(name){
+      const settings = Object.assign({}, profile.settings || {}, {[planKey(name)]: !planEnabled(name)});
+      profile.settings = settings;
+      syncPlanToggles();
+      try { await sb('profiles', {method:'PATCH', query:'id=eq.'+session.user.id, body:{settings}, prefer:'return:minimal'}); toast('设置已更新'); }
+      catch(e){ toast('保存失败：' + e.message); }
     }
 
     async function apiPost(path, body){
@@ -1035,7 +1110,7 @@
     // ---------- 杂项 ----------
     function openModal(id){
       if(id === 'importModal') resetAssignmentModal();
-      if(id === 'wordSettingModal') document.getElementById('dailyNewWordsInput').value = dailyNewWords;
+      if(id === 'wordSettingModal'){ document.getElementById('dailyNewWordsInput').value = dailyNewWords; document.getElementById('wordKeepRate').value = String((profile.settings||{}).keep_rate || 90); }
       if(id === 'chemSettingModal') document.getElementById('chemDailyCountInput').value = pCount('化学');
       if(id === 'bioSettingModal') document.getElementById('bioDailyCountInput').value = pCount('生物');
       document.getElementById(id).classList.add('open');
