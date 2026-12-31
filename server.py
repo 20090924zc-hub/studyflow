@@ -270,6 +270,35 @@ def admin_approve_teacher():
     except Exception as exc: return jsonify({"error":str(exc)}), 500
 
 
+def zhipu_parse_questions(image_data_url, subject):
+    prompt=f"""你是高中{subject}教师的题目整理助手。请识别图片中的原题，并拆成独立题目。
+只输出 JSON 数组，不要 Markdown。每项结构：
+{{"subject":"{subject}","stem":"完整题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"答案（看得见才填写）","analysis":"图片中有解析就整理，没有就留空","source_type":"教师上传","source_name":"教师上传文件"}}
+不要自己编造图片里没有的题目。图片不清楚的内容用 [图片不清] 标记。
+"""
+    payload=json.dumps({"model":ZHIPU_MODEL,"messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":image_data_url}},{"type":"text","text":prompt}]}]}).encode('utf-8')
+    req=urlreq.Request(ZHIPU_BASE_URL.rstrip('/')+'/chat/completions',data=payload,headers={"Content-Type":"application/json","Authorization":"Bearer "+ZHIPU_API_KEY},method='POST')
+    with urlreq.urlopen(req,timeout=120) as resp: data=json.loads(resp.read().decode('utf-8'))
+    return data['choices'][0]['message']['content']
+
+
+@app.post('/api/teacher/parse-image')
+def teacher_parse_image():
+    user,err=require_user()
+    if err:return err
+    token=bearer_token()
+    role=supabase_rest(token,f"profiles?id=eq.{user['id']}&select=role",'GET')
+    if not role or role[0].get('role')!='teacher':return jsonify({'error':'只有教师可以解析文件'}),403
+    data=request.get_json(silent=True) or {}; image=(data.get('image') or '').strip(); subject=data.get('subject') or '综合'
+    if not image.startswith('data:image/'):return jsonify({'error':'请上传图片'}),400
+    if not ZHIPU_API_KEY:return jsonify({'error':'没有配置智谱视觉 API'}),500
+    try:
+        parsed=parse_model_json(zhipu_parse_questions(image,subject))
+        if not isinstance(parsed,list): parsed=[]
+        return jsonify({'questions':parsed})
+    except Exception as exc:return jsonify({'error':'解析失败：'+str(exc)}),502
+
+
 @app.get("/api/health")
 def health():
     return jsonify({
