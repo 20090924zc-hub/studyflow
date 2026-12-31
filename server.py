@@ -133,6 +133,48 @@ def zhipu_vision(image_data_url, subject=""):
     return data["choices"][0]["message"]["content"]
 
 
+def bearer_token():
+    return (request.headers.get("Authorization", "").replace("Bearer ", "").strip())
+
+
+def supabase_rest(token, path, method="GET", body=None, prefer=None):
+    """用当前登录用户的 JWT 访问 Supabase REST，RLS 仍然生效。"""
+    headers = {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json",
+    }
+    if prefer:
+        headers["Prefer"] = prefer
+    req = urlreq.Request(
+        SUPABASE_URL.rstrip("/") + "/rest/v1/" + path,
+        data=json.dumps(body).encode("utf-8") if body is not None else None,
+        headers=headers,
+        method=method,
+    )
+    with urlreq.urlopen(req, timeout=60) as resp:
+        raw = resp.read().decode("utf-8")
+    return json.loads(raw) if raw else None
+
+
+def parse_model_json(text):
+    cleaned = (text or "").strip()
+    if cleaned.startswith("```"):
+        cleaned = cleaned.strip("`")
+        if cleaned.startswith("json"):
+            cleaned = cleaned[4:].strip()
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        start, end = cleaned.find("{"), cleaned.rfind("}")
+        if start >= 0 and end > start:
+            try:
+                return json.loads(cleaned[start:end + 1])
+            except json.JSONDecodeError:
+                pass
+    return None
+
+
 @app.get("/api/health")
 def health():
     return jsonify({
@@ -204,6 +246,131 @@ def ocr():
         return jsonify({"error": "识别失败：" + str(exc)}), 502
 
     return jsonify({"text": text})
+
+
+@app.post("/api/assignment/solve")
+def assignment_solve():
+    user, err = require_user()
+    if err:
+        return err
+    token = bearer_token()
+    data = request.get_json(silent=True) or {}
+    question_text = (data.get("question_text") or "").strip()
+    subject = (data.get("subject") or "综合").strip()
+    title = (data.get("title") or "未命名作业").strip()
+    kind = (data.get("kind") or "家庭作业").strip()
+    if not question_text:
+        return jsonify({"error": "请先识别或填写题目"}), 400
+    if not API_KEY:
+        return jsonify({"error": "还没有配置 DeepSeek API Key"}), 500
+
+    try:
+        created = supabase_rest(token, "assignments", "POST", {
+            "title": title,
+            "subject": subject,
+            "kind": kind,
+            "question_text": question_text,
+            "status": "recognized",
+        }, "return=representation")
+        assignment = created[0]
+        prompt = f"""你是高中{subject}老师。请先独立完成下面作业，给出每一道题的答案和详细解题过程。
+要求保留题号，选择题写出选项和理由，计算题写出关键步骤，实验题写出操作依据。不要假设学生答案，不要只给结论。
+
+作业名称：{title}
+题目：
+{question_text}
+"""
+        solution = chat([{"role": "user", "content": prompt}], temperature=0.2)
+        updated = supabase_rest(token, f"assignments?id=eq.{assignment['id']}", "PATCH", {
+            "ai_solution": solution,
+            "status": "solved",
+        }, "return=representation")
+        return jsonify({"assignment": (updated or [assignment])[0], "solution": solution})
+    except Exception as exc:
+        return jsonify({"error": "AI解题失败：" + str(exc)}), 502
+
+
+@app.post("/api/assignment/grade")
+def assignment_grade():
+    user, err = require_user()
+    if err:
+        return err
+    token = bearer_token()
+    data = request.get_json(silent=True) or {}
+    assignment_id = data.get("assignment_id")
+    answers = (data.get("user_answers") or "").strip()
+    if not assignment_id or not answers:
+        return jsonify({"error": "请填写你的答案后再提交"}), 400
+    if not API_KEY:
+        return jsonify({"error": "还没有配置 DeepSeek API Key"}), 500
+
+    try:
+        rows = supabase_rest(token, f"assignments?id=eq.{assignment_id}&select=*", "GET")
+        if not rows:
+            return jsonify({"error": "找不到这份作业"}), 404
+        assignment = rows[0]
+        subject = assignment.get("subject", "综合")
+        prompt = f"""你是高中{subject}老师，请批改学生提交的作业答案。
+只输出一个合法 JSON 对象，不要 Markdown，不要在 JSON 前后写解释。
+JSON 结构必须是：
+{{
+  "summary": "总体评价和得分，字符串",
+  "score": 0,
+  "question_results": [
+    {{"number":"1","correct":true,"student_answer":"","correct_answer":"","analysis":"","knowledge_points":[]}}
+  ],
+  "wrong_items": [
+    {{"number":"1","title":"简短题目标题","content":"题目或错误内容","analysis":"详细解析和改法","tags":["知识点"]}}
+  ]
+}}
+判断时要区分空白、答案错误和解题过程错误。score 使用百分制估计，没有作答的题不要算作正确。
+
+题目：
+{assignment.get('question_text','')}
+
+AI参考解答：
+{assignment.get('ai_solution','')}
+
+学生答案：
+{answers}
+"""
+        raw = chat([{"role": "user", "content": prompt}], temperature=0.1)
+        result = parse_model_json(raw)
+        if not result:
+            result = {"summary": raw, "score": None, "question_results": [], "wrong_items": []}
+        grading_text = json.dumps(result, ensure_ascii=False)
+        updated = supabase_rest(token, f"assignments?id=eq.{assignment_id}", "PATCH", {
+            "user_answers": answers,
+            "grading_result": grading_text,
+            "status": "graded",
+        }, "return=representation")
+
+        inserted_errors = []
+        for item in result.get("wrong_items", []) or []:
+            if not isinstance(item, dict):
+                continue
+            error_body = {
+                "subject": subject,
+                "title": f"第{item.get('number','?')}题 · {item.get('title','作业错题')}",
+                "content": item.get("content", ""),
+                "analysis": item.get("analysis", ""),
+                "tags": item.get("tags", []) if isinstance(item.get("tags", []), list) else [],
+                "wrong_count": 1,
+            }
+            try:
+                made = supabase_rest(token, "errors", "POST", error_body, "return=representation")
+                if made:
+                    inserted_errors.append(made[0])
+            except Exception:
+                # 作业批改结果已经保存，单条错题写入失败不让整次批改丢失
+                continue
+        return jsonify({
+            "assignment": (updated or [assignment])[0],
+            "result": result,
+            "saved_errors": len(inserted_errors),
+        })
+    except Exception as exc:
+        return jsonify({"error": "批改失败：" + str(exc)}), 502
 
 
 @app.get("/")
