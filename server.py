@@ -420,10 +420,11 @@ def practice_today():
         scope = "高中生物全部内容" if chapter == "全随机" else f"只围绕这个章节：{chapter}"
         prompt = f"""你是高中生物老师，请围绕{scope}出 {count} 道知识点检测题，用于背诵检查，题型混合：判断题和填空题各占一半左右。
 要求：
-- 判断题结构：{{"type":"判断","topic":"知识点名称","statement":"一句陈述，让学生判断对错","answer":"对","explanation":"解析","tags":["章节或主题"]}}
+- 判断题结构：{{"type":"判断","topic":"知识点名称","statement":"一句陈述，让学生判断对错","answer":"对","explanation":"解析","tags":["章节或主题"],"source":"AI生成（仿高考真题风格）"}}
   其中 answer 只能是 "对" 或 "错"，错的陈述要改在容易混淆的地方。
-- 填空题结构：{{"type":"填空","topic":"知识点名称","statement":"一句话，空处用 ___ 表示","answer":"标准答案","explanation":"解析","tags":["章节或主题"]}}
+- 填空题结构：{{"type":"填空","topic":"知识点名称","statement":"一句话，空处用 ___ 表示","answer":"标准答案","explanation":"解析","tags":["章节或主题"],"source":"AI生成（仿高考真题风格）"}}
   填空题的答案要简短（词语或短语），每句只留一个空；如果有多种写法，answer 用 / 隔开。
+- 命题要立足高考真题和各地模拟题的高频考点与难度（参考近五年全国卷、新高考卷及各地诊断、模拟题），不要照抄原题。
 - 覆盖高频考点和易错点，不要重复。
 - 只输出 JSON 数组，不要 Markdown，不要解释文字。
 """
@@ -435,9 +436,10 @@ def practice_today():
         prompt = f"""你是高中生物老师，请为一名中国高中生出 {count} 道单项选择题，用于每日提分练习。
 {scope}
 要求：
+- 命题要立足高考真题和各地模拟题的高频考法与难度（参考近五年全国卷、新高考卷及各地诊断、模拟题），不要照抄原题。
 - 每题 4 个选项 A-D，只有一个正确，不要超纲，不要重复。
 - 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
-{{"category":"概念理解|过程分析|实验探究","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"]}}
+{{"category":"概念理解|过程分析|实验探究","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"],"source":"AI生成（仿高考真题风格）"}}
 """
     else:
         if chapter == "全随机":
@@ -447,9 +449,10 @@ def practice_today():
         prompt = f"""你是高中化学老师，请为一名中国高中生出 {count} 道单项选择题，用于每日提分练习。
 {scope}
 要求：
+- 命题要立足高考真题和各地模拟题的高频考法与难度（参考近五年全国卷、新高考卷及各地诊断、模拟题），不要照抄原题。
 - 每题 4 个选项 A-D，只有一个正确，不要超纲，不要重复。
 - 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
-{{"category":"常识题|实验操作|重难点","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"]}}
+{{"category":"常识题|实验操作|重难点","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"],"source":"AI生成（仿高考真题风格）"}}
 """
     try:
         raw = chat([{"role": "user", "content": prompt}], temperature=0.4)
@@ -482,6 +485,7 @@ def practice_today():
                 "answer": ans,
                 "explanation": it.get("explanation") or "",
                 "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
+                "source": it.get("source") or "AI生成（仿高考真题风格）",
             })
             continue
         options = it.get("options") or []
@@ -495,6 +499,7 @@ def practice_today():
             "answer": answer,
             "explanation": it.get("explanation") or "",
             "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
+            "source": it.get("source") or "AI生成（仿高考真题风格）",
         })
     if not cleaned:
         return jsonify({"error": "AI生成结果无法使用，请稍后重试"}), 502
@@ -535,8 +540,9 @@ def error_variant():
 要求：
 - 只出 1 道题，选择题（4 个选项）或填空题都可以。
 - 考察的知识点要和原错题一致，但题目情境或数据要变。
+- 命题要贴近高考真题和各地模拟题的考法，不要照抄原题。
 - 只输出 JSON 对象，不要 Markdown，不要解释文字。结构：
-{{"question":"变式题题干","answer":"答案","explanation":"解析"}}
+{{"question":"变式题题干","answer":"答案","explanation":"解析","source":"AI生成（仿高考真题风格）"}}
 原错题：{e.get('title','')}
 题目/错误内容：{e.get('content','')}
 解析：{e.get('analysis','')}
