@@ -244,7 +244,7 @@
   </div>
 
   <div id="essayModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>提交议论文</h3><button class="icon-btn" onclick="closeModal('essayModal')">×</button></div><div class="form-row"><label class="form-label">考试类型<select id="essayExam"><option>高考</option><option>模拟考</option><option>期末考试</option><option>半期考试</option><option>月考</option><option>诊断性考试</option></select></label><label class="form-label">作文题目<input id="essayTitle" placeholder="输入或粘贴作文题目" /></label></div><label class="form-label">作文正文<textarea id="essayText" rows="9" placeholder="可以直接粘贴你的作文，提交后会由后端调用 AI 完成批改。"></textarea></label><div id="essayResult" style="display:none;margin-top:14px;max-height:220px;overflow:auto;background:#fff6f0;border:1px solid #f3dfd5;border-radius:14px;padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('essayModal')">取消</button><button class="primary" onclick="submitEssay()">提交批改</button></div></div></div>
-  <div id="importModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>导入作业或试卷</h3><button class="icon-btn" onclick="closeModal('importModal')">×</button></div><div class="form-row"><label class="form-label">科目<select><option>数学</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">资料类型<select><option>家庭作业</option><option>试卷</option><option>错题</option><option>专项练习</option></select></label></div><div class="drop-zone" onclick="document.getElementById('fileInput').click()"><b>点击选择文件</b><span>支持图片、PDF 或文本。当前原型会记录导入事件。</span><input id="fileInput" type="file" accept="image/*,.pdf,.txt" onchange="filePicked(this)" /></div><div id="fileName" style="color:var(--muted);font-size:12px;margin-top:10px"></div><div class="modal-actions"><button class="ghost" onclick="closeModal('importModal')">取消</button><button class="primary" onclick="submitImport()">保存到个人资料</button></div></div></div>
+  <div id="importModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>导入作业或试卷</h3><button class="icon-btn" onclick="closeModal('importModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="importSubject"><option>数学</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">资料类型<select><option>家庭作业</option><option>试卷</option><option>错题</option><option>专项练习</option></select></label></div><div class="drop-zone" onclick="document.getElementById('fileInput').click()"><b>点击选择图片</b><span>支持 PNG / JPG，拍照或从相册选</span><input id="fileInput" type="file" accept="image/*" onchange="filePicked(this)" /></div><div id="fileName" style="color:var(--muted);font-size:12px;margin-top:10px"></div><img id="importPreview" style="display:none;max-width:100%;max-height:180px;border-radius:12px;margin-top:10px" /><textarea id="importText" rows="7" style="width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;margin-top:12px;resize:vertical" placeholder="识别出的题目文字会出现在这里，可以修改"></textarea><div class="modal-actions"><button class="ghost" onclick="closeModal('importModal')">取消</button><button class="primary" onclick="submitImport()">识别题目</button></div></div></div>
   <div id="wordModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>导入单词书</h3><button class="icon-btn" onclick="closeModal('wordModal')">×</button></div><p style="color:var(--muted);font-size:13px;margin-top:0">每行一个单词，也可以使用“英文,中文”格式。没有中文释义的词会先保存，之后可以补充。</p><textarea id="wordInput" rows="9" placeholder="abandon,放弃\naccurate,准确的\nadapt,适应"></textarea><div class="modal-actions"><button class="ghost" onclick="closeModal('wordModal')">取消</button><button class="primary" onclick="importWords()">导入并开始复习</button></div></div></div>
   <div id="taskModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>添加今日任务</h3><button class="icon-btn" onclick="closeModal('taskModal')">×</button></div><div class="form-row"><label class="form-label">科目<select id="newTaskSubject"><option>化学</option><option>生物</option><option>英语</option><option>数学</option><option>物理</option><option>语文</option></select></label><label class="form-label">预计用时<input id="newTaskTime" placeholder="例如 25 分钟" value="20 分钟" /></label></div><label class="form-label">任务名称<input id="newTaskName" placeholder="例如：完成化学实验操作专项" /></label><div class="modal-actions"><button class="ghost" onclick="closeModal('taskModal')">取消</button><button class="primary" onclick="addTask()">加入今日任务</button></div></div></div>
   <div id="bankModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>收录公共资料</h3><button class="icon-btn" onclick="closeModal('bankModal')">×</button></div><p style="color:var(--muted);font-size:13px;margin-top:0">公共资料会对所有账号可见。个人作业请使用“导入作业或试卷”。</p><div class="form-row"><label class="form-label">科目<select id="bankSubject"><option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option></select></label><label class="form-label">类型<select id="bankKind"><option>作文题库</option><option>试卷</option><option>专项训练</option><option>知识点</option><option>英语表达</option></select></label></div><label class="form-label">资料名称<input id="bankTitle" placeholder="例如：2026 成都一诊化学试卷" /></label><label class="form-label" style="display:block;margin-top:12px">资料说明<textarea id="bankDesc" rows="4" placeholder="考试地区、年份、适用年级、题目范围等"></textarea></label><div class="modal-actions"><button class="ghost" onclick="closeModal('bankModal')">取消</button><button class="primary" onclick="submitBank()">提交收录</button></div></div></div>
@@ -591,8 +591,32 @@
     function openModal(id){ document.getElementById(id).classList.add('open'); }
     function closeModal(id){ document.getElementById(id).classList.remove('open'); }
     function closeAndToast(id,msg){ closeModal(id); toast(msg); }
-    function filePicked(input){ document.getElementById('fileName').textContent = input.files[0] ? '已选择：' + input.files[0].name : ''; }
-    function submitImport(){ closeModal('importModal'); toast('资料已保存到你的个人资料区'); }
+    let importImage = null;
+    function filePicked(input){
+      const f = input.files[0];
+      document.getElementById('fileName').textContent = f ? '已选择：' + f.name : '';
+      if(!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        importImage = reader.result;
+        const img = document.getElementById('importPreview');
+        img.src = importImage; img.style.display = 'block';
+      };
+      reader.readAsDataURL(f);
+    }
+    async function submitImport(){
+      const textEl = document.getElementById('importText');
+      if(!importImage){ toast('请先选择一张题目图片'); return; }
+      const subject = document.getElementById('importSubject').value;
+      textEl.placeholder = '正在识别，请稍等…';
+      try {
+        const res = await apiPost('/api/ocr', {image: importImage, subject});
+        const data = await res.json();
+        if(!res.ok){ toast('识别失败：' + (data.error || '未知错误')); return; }
+        textEl.value = data.text || '';
+        toast('识别完成，可以修改文字');
+      } catch(e){ toast('请求失败：' + e.message); }
+    }
     function toggleSetting(el){ el.classList.toggle('on'); toast('设置已更新'); }
 
     function exportData() {
