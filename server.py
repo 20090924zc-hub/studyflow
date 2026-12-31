@@ -599,11 +599,21 @@ def practice_today():
 - 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
 {{"category":"概念理解|过程分析|实验探究","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"],"source":"AI生成（仿高考真题风格）"}}
 """
+    elif subject == "物理":
+        prompt = f"""你是高中物理老师，请出一道{chapter or "中等难度"}的高考风格单项选择题（每日一题，只出 1 道）。
+要求：
+- 立足高考真题和各地模拟题的高频考法与难度，不要照抄原题。
+- 4 个选项 A-D，只有一个正确，难度要符合「{chapter or "3星"}」的描述。
+- 不要出依赖图形的题（不要出现「如图所示」需要配图的内容），纯文字能完整作答。
+- 只输出 JSON 数组（只有一项），不要 Markdown，不要解释文字。结构：
+{{"category":"{chapter or "3星"}","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"],"source":"AI生成（仿高考真题风格）"}}
+"""
     elif subject == "数学":
         prompt = f"""你是高中数学老师，请出一道{chapter or "中等难度"}的高考风格单项选择题（每日一题，只出 1 道）。
 要求：
 - 立足高考真题和各地模拟题的高频考法与难度，不要照抄原题。
 - 4 个选项 A-D，只有一个正确，难度要符合「{chapter or "3星"}」的描述。
+- 不要出依赖图形的题（不要出现「如图所示」需要配图的内容），纯文字能完整作答。
 - 只输出 JSON 数组（只有一项），不要 Markdown，不要解释文字。结构：
 {{"category":"{chapter or "3星"}","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"],"source":"AI生成（仿高考真题风格）"}}
 """
