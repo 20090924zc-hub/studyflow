@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib import parse as urlparse
 from urllib import request as urlreq
+from urllib.error import HTTPError
 
 from flask import Flask, jsonify, request, send_from_directory
 
@@ -188,8 +189,13 @@ def admin_rest(path, method="GET", body=None):
         headers={"apikey": SUPABASE_SECRET_KEY, "Authorization": "Bearer " + SUPABASE_SECRET_KEY, "Content-Type":"application/json", "Prefer":"return=representation"},
         method=method,
     )
-    with urlreq.urlopen(req, timeout=60) as resp:
-        raw=resp.read().decode("utf-8")
+    try:
+        with urlreq.urlopen(req, timeout=60) as resp:
+            raw=resp.read().decode("utf-8")
+    except HTTPError as exc:
+        if exc.code in (401, 403):
+            raise RuntimeError("SUPABASE_SECRET_KEY 无效：请检查 Render 里填的是 Supabase 的 secret key，且没有多余空格") from exc
+        raise
     return json.loads(raw) if raw else None
 
 
