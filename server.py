@@ -45,6 +45,8 @@ BASE_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
+SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY", "")
+ADMIN_ACCESS_KEY = os.environ.get("ADMIN_ACCESS_KEY", "")
 ZHIPU_API_KEY = os.environ.get("ZHIPU_API_KEY", "")
 ZHIPU_BASE_URL = os.environ.get("ZHIPU_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
 ZHIPU_MODEL = os.environ.get("ZHIPU_MODEL", "glm-4v-flash")
@@ -175,6 +177,97 @@ def parse_model_json(text):
             except json.JSONDecodeError:
                 pass
     return None
+
+
+def admin_rest(path, method="GET", body=None):
+    if not SUPABASE_SECRET_KEY:
+        raise RuntimeError("服务器还没有配置 SUPABASE_SECRET_KEY")
+    req = urlreq.Request(
+        SUPABASE_URL.rstrip("/") + "/rest/v1/" + path,
+        data=json.dumps(body).encode("utf-8") if body is not None else None,
+        headers={"apikey": SUPABASE_SECRET_KEY, "Authorization": "Bearer " + SUPABASE_SECRET_KEY, "Content-Type":"application/json", "Prefer":"return=representation"},
+        method=method,
+    )
+    with urlreq.urlopen(req, timeout=60) as resp:
+        raw=resp.read().decode("utf-8")
+    return json.loads(raw) if raw else None
+
+
+def check_admin_key(data):
+    return bool(ADMIN_ACCESS_KEY and data.get("key") == ADMIN_ACCESS_KEY)
+
+
+def teacher_task_bundle(token, task_id):
+    tasks = supabase_rest(token, f"teacher_tasks?id=eq.{task_id}&select=*", "GET")
+    if not tasks:
+        return None
+    links = supabase_rest(token, f"task_questions?task_id=eq.{task_id}&select=*&order=question_order", "GET") or []
+    ids = [str(x.get("question_id")) for x in links if x.get("question_id") is not None]
+    questions = []
+    if ids:
+        questions = supabase_rest(token, "question_items?id=in.(" + ",".join(ids) + ")&select=*", "GET") or []
+    order = {str(x.get("question_id")): x.get("question_order", 1) for x in links}
+    questions.sort(key=lambda x: order.get(str(x.get("id")), 9999))
+    return {"task": tasks[0], "questions": questions}
+
+
+@app.post("/api/teacher-task/detail")
+def teacher_task_detail():
+    user, err = require_user()
+    if err: return err
+    data=request.get_json(silent=True) or {}
+    task_id=data.get("task_id")
+    if not task_id: return jsonify({"error":"缺少任务编号"}),400
+    try:
+        bundle=teacher_task_bundle(bearer_token(), task_id)
+        if not bundle: return jsonify({"error":"找不到任务"}),404
+        return jsonify(bundle)
+    except Exception as exc: return jsonify({"error":str(exc)}),502
+
+
+@app.post("/api/teacher-task/submit")
+def teacher_task_submit():
+    user, err = require_user()
+    if err: return err
+    token=bearer_token(); data=request.get_json(silent=True) or {}
+    task_id=data.get("task_id"); answers=(data.get("answers") or "").strip()
+    if not task_id or not answers: return jsonify({"error":"请填写答案"}),400
+    if not API_KEY: return jsonify({"error":"还没有配置 AI API Key"}),500
+    try:
+        bundle=teacher_task_bundle(token, task_id)
+        if not bundle: return jsonify({"error":"找不到任务"}),404
+        qtext=json.dumps(bundle["questions"],ensure_ascii=False)
+        prompt=f"""你是高中老师，请批改学生完成的教师作业。只输出合法 JSON：{{"summary":"总体评价","score":0,"items":[{{"question_id":1,"correct":true,"analysis":"解析"}}]}}。
+题目：{qtext}
+学生答案：{answers}
+"""
+        result=parse_model_json(chat([{"role":"user","content":prompt}],temperature=0.1))
+        if not isinstance(result,dict): result={"summary":"AI批改结果格式异常","score":None,"items":[]}
+        rows=supabase_rest(token,"task_submissions","POST",{"task_id":task_id,"student_id":user["id"],"answers":{"text":answers},"ai_result":result,"score":result.get("score"),"status":"graded","graded_at":datetime.now(timezone.utc).isoformat()},"return=representation")
+        return jsonify({"submission":rows[0] if rows else {},"result":result})
+    except Exception as exc: return jsonify({"error":"批改失败："+str(exc)}),502
+
+
+@app.post("/api/admin/teacher-requests")
+def admin_teacher_requests():
+    data=request.get_json(silent=True) or {}
+    if not check_admin_key(data): return jsonify({"error":"管理员密钥错误"}), 403
+    try:
+        return jsonify({"teachers": admin_rest("teacher_profiles?select=*&order=created_at.desc") or []})
+    except Exception as exc: return jsonify({"error":str(exc)}), 500
+
+
+@app.post("/api/admin/approve-teacher")
+def admin_approve_teacher():
+    data=request.get_json(silent=True) or {}
+    if not check_admin_key(data): return jsonify({"error":"管理员密钥错误"}), 403
+    teacher_id=data.get("teacher_id")
+    if not teacher_id: return jsonify({"error":"缺少教师编号"}), 400
+    try:
+        teacher=admin_rest(f"teacher_profiles?id=eq.{teacher_id}", "PATCH", {"status":"approved", "approved_at":datetime.now(timezone.utc).isoformat()})
+        admin_rest(f"profiles?id=eq.{teacher_id}", "PATCH", {"role":"teacher"})
+        return jsonify({"teacher": teacher[0] if teacher else {}})
+    except Exception as exc: return jsonify({"error":str(exc)}), 500
 
 
 @app.get("/api/health")
