@@ -307,11 +307,21 @@ def teacher_parse_image():
 
 @app.get("/api/health")
 def health():
+    secret_kind = "none"
+    if SUPABASE_SECRET_KEY.startswith("sb_secret_"):
+        secret_kind = "sb_secret"
+    elif SUPABASE_SECRET_KEY.startswith("eyJ"):
+        secret_kind = "jwt"
+    elif SUPABASE_SECRET_KEY:
+        secret_kind = "other(请检查是否填错)"
     return jsonify({
         "ok": bool(API_KEY),
         "model": MODEL,
         "supabase": bool(SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY),
         "zhipu": bool(ZHIPU_API_KEY),
+        "admin_ready": bool(ADMIN_ACCESS_KEY and SUPABASE_SECRET_KEY),
+        "secret_kind": secret_kind,
+        "secret_len": len(SUPABASE_SECRET_KEY),
     })
 
 
