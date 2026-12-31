@@ -14,7 +14,9 @@ StudyFlow 后端入口。
 
 import json
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib import parse as urlparse
 from urllib import request as urlreq
 
 from flask import Flask, jsonify, request, send_from_directory
@@ -371,6 +373,81 @@ AI参考解答：
         })
     except Exception as exc:
         return jsonify({"error": "批改失败：" + str(exc)}), 502
+
+
+@app.post("/api/practice/today")
+def practice_today():
+    """取今天的练习；没有就现场出题并缓存。"""
+    user, err = require_user()
+    if err:
+        return err
+    token = bearer_token()
+    data = request.get_json(silent=True) or {}
+    subject = (data.get("subject") or "化学").strip()
+    try:
+        count = int(data.get("count") or 5)
+    except (TypeError, ValueError):
+        count = 5
+    count = max(1, min(15, count))
+
+    today = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d")
+    q = urlparse.quote(subject)
+    try:
+        rows = supabase_rest(token, f"practice_daily?subject=eq.{q}&practice_date=eq.{today}&select=*", "GET")
+        if rows:
+            return jsonify({"practice": rows[0]})
+    except Exception as exc:
+        return jsonify({"error": "读取练习失败：" + str(exc)}), 502
+
+    if not API_KEY:
+        return jsonify({"error": "还没有配置 DeepSeek API Key"}), 500
+
+    prompt = f"""你是高中化学老师，请为一名中国高中生出 {count} 道单项选择题，用于每日提分练习。
+要求：
+- 侧重常考易错点：化学与生活常识、物质分类与俗名、离子检验、除杂、气体制备、实验基本操作（容量瓶、蒸馏、分液、萃取、过滤、称量、洗涤）、氧化还原、离子方程式、元素化合物等。
+- 每题 4 个选项 A-D，只有一个正确，不要超纲，不要重复。
+- 只输出 JSON 数组，不要 Markdown，不要解释文字。每项结构：
+{{"category":"常识题|实验操作|重难点","question":"题干","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"B","explanation":"解析","tags":["知识点"]}}
+"""
+    try:
+        raw = chat([{"role": "user", "content": prompt}], temperature=0.4)
+    except Exception as exc:
+        return jsonify({"error": "AI出题失败：" + str(exc)}), 502
+
+    items = parse_model_json(raw)
+    if isinstance(items, dict):
+        items = items.get("questions") or []
+    if not isinstance(items, list) or not items:
+        return jsonify({"error": "AI出题格式异常，请稍后重试"}), 502
+
+    cleaned = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        options = it.get("options") or []
+        answer = str(it.get("answer") or "").strip().upper()[:1]
+        if not it.get("question") or len(options) < 4 or answer not in "ABCD":
+            continue
+        cleaned.append({
+            "category": it.get("category") or "重难点",
+            "question": it.get("question"),
+            "options": options[:4],
+            "answer": answer,
+            "explanation": it.get("explanation") or "",
+            "tags": it.get("tags") if isinstance(it.get("tags"), list) else [],
+        })
+    if not cleaned:
+        return jsonify({"error": "AI出题结果无法使用，请稍后重试"}), 502
+
+    try:
+        created = supabase_rest(token, "practice_daily", "POST", {
+            "subject": subject,
+            "practice_date": today,
+            "questions": cleaned,
+        }, "return=representation")
+        return jsonify({"practice": created[0]})
+    except Exception as exc:
+        return jsonify({"error": "保存练习失败：" + str(exc)}), 502
 
 
 @app.get("/")
