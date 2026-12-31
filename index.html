@@ -159,7 +159,7 @@
     .toggle i { display:block; width:18px; height:18px; border-radius:50%; background:white; transition:.2s; }
     .toggle.on { background: var(--accent); }
     .toggle.on i { transform: translateX(18px); }
-    .modal-backdrop { position:fixed; inset:0; background:rgba(52,36,31,.35); z-index:20; display:none; align-items:center; justify-content:center; padding:18px; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(52,36,31,.35); z-index:80; display:none; align-items:center; justify-content:center; padding:18px; }
     .modal-backdrop.open { display:flex; }
     .modal { width:min(560px,100%); background:#fffdfb; border-radius:24px; padding:25px; box-shadow:0 20px 60px rgba(48,30,25,.2); }
     .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
@@ -178,7 +178,7 @@
     .login-card input { width:100%; padding:13px 14px; border:1px solid var(--line); border-radius:13px; margin-bottom:10px; outline:none; }
     .login-card .primary { width:100%; padding:13px; margin-top:4px; }
     .demo-note { color:#b19f97; font-size:11px; margin-top:13px; }
-    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:#302a28; color:white; padding:11px 16px; border-radius:12px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:60; }
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:#302a28; color:white; padding:11px 16px; border-radius:12px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:120; }
     .toast.show { opacity:1; transform:translateX(-50%); }
     @media (max-width: 1000px) { .sidebar { width: 76px; padding: 20px 10px; } .brand { margin:0 9px 28px; } .brand-text, .nav-label, .profile-mini .profile-text { display:none; } .nav button { text-align:center; padding:12px 5px; } .nav-icon { width:auto; } .profile-mini { justify-content:center; padding:13px 0; } .content { padding:28px 24px 50px; } .topbar { padding:0 24px; } .stats-grid { grid-template-columns:repeat(2,1fr); } .subject-grid { grid-template-columns:repeat(2,1fr); } }
     @media (max-width: 680px) { .sidebar { position:fixed; bottom:0; left:0; right:0; top:auto; height:66px; width:100%; z-index:10; padding:6px 8px; border-right:0; border-top:1px solid var(--line); } .brand, .side-bottom { display:none; } .nav { display:flex; justify-content:space-around; } .nav button { flex:1; font-size:10px; padding:7px 2px; text-align:center; } .nav-icon { display:block; font-size:17px; height:23px; } main { padding-bottom:66px; } .topbar { height:66px; padding:0 16px; } .topbar h2 { font-size:18px; } .date-pill { display:none; } .content { padding:20px 15px 35px; } .hero { padding:23px; display:block; } .hero h1 { font-size:23px; } .hero-right { justify-content:space-between; margin-top:24px; } .stats-grid, .subject-grid, .today-layout, .vocab-layout, .error-grid, .settings-grid { grid-template-columns:1fr; } .section-title { margin-top:24px; } .page-head { display:block; } .page-head .filter-row { margin-top:14px; } .table-card { overflow-x:auto; } table { min-width:680px; } .word { font-size:35px; } }
@@ -197,6 +197,7 @@
       <label id="loginSubjectWrap" class="form-label" style="display:none;text-align:left;margin-bottom:8px">教师科目<select id="loginSubject" style="width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-top:7px"><option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option></select></label>
       <button class="primary" onclick="doLogin()">登录</button>
       <button class="ghost" style="width:100%;margin-top:10px" onclick="doSignup()">注册新账号</button>
+      <button class="ghost" style="width:100%;margin-top:10px" onclick="openModal('adminModal')">管理员入口</button>
       <div id="loginError" style="color:#d75e47;font-size:12px;margin-top:12px;min-height:16px"></div>
       <div class="demo-note">学生使用学号和密码，教师注册后需管理员审批</div>
     </div>
@@ -222,7 +223,7 @@
     </aside>
 
     <main>
-      <header class="topbar"><h2 id="pageTitle">学习总览</h2><div class="top-actions"><span class="date-pill" id="todayDate"></span><button class="icon-btn" onclick="openModal('quickModal')">＋</button><button class="icon-btn" onclick="openModal('adminModal')">管</button><button class="icon-btn" onclick="switchView('settings')">⚙</button></div></header>
+      <header class="topbar"><h2 id="pageTitle">学习总览</h2><div class="top-actions"><span class="date-pill" id="todayDate"></span><button class="icon-btn" onclick="openModal('quickModal')">＋</button><button class="icon-btn" style="width:auto;padding:0 10px;font-size:12px;font-weight:700" onclick="openModal('adminModal')">管理员</button><button class="icon-btn" onclick="switchView('settings')">⚙</button></div></header>
       <div class="content">
         <section id="home" class="view active">
           <div class="hero"><div><h1 id="greeting">晚上好，主人</h1><p>把今天该做的事情完成，进步就会留下痕迹。</p></div><div class="hero-right"><div class="streak"><strong id="streakNum">0</strong><span>天连续学习</span></div><button class="primary" onclick="switchView('today')">开始今日任务 →</button></div></div>
